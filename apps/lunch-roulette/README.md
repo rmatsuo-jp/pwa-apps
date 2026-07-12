@@ -23,18 +23,21 @@ Google Map の保存リストは [Google Takeout](https://takeout.google.com/) �
 > **ジャンル**と**気分**は、取り込み後に「取り込み」画面で手動タグ付けしてください。
 > （Google には保存場所を取得する公式 API がないため、自動付与はできません）
 
-`sample-data/` に動作確認用のサンプル CSV（`渋谷.csv` / `新宿.csv`）を同梱しています。
+動作確認用に、青葉町エリアの実店舗リストをサンプルデータとして同梱しています（`public/sample-data/青葉町ランチ.csv`）。「取り込み」画面の「サンプルデータを追加」ボタンから誰でもワンクリックで取り込めます。
 
 ## 使い方
 
-1. **取り込み画面** … CSV を取り込み、各店に「ジャンル」「気分・その他」タグを付与
-2. **おすすめ画面** … エリア／ジャンル／気分を選んで絞り込み、一覧から選ぶか「ランダムで決めて」で抽選
+1. **取り込み画面** … CSV を取り込み、各店に「ジャンル」「気分・その他」タグを付与。Google Places API で店舗情報を取得するとジャンルも自動反映される
+2. **おすすめ画面** … エリア／ジャンル／気分を選んで絞り込み、一覧から選ぶか「ランダムで決めて」で抽選。地図表示、距離順／評価順ソートにも対応
+3. **設定画面** … Google Maps APIキーの登録、対象アカウントのみ利用できる任意のGoogleログイン（Firestoreへのクラウド同期）など
+
+詳しい使い方は [docs/overview.md](docs/overview.md)・[docs/user-manual.md](docs/user-manual.md) を参照。
 
 ## 開発
 
 ```bash
 npm install
-npm start        # http://localhost:4200 で起動
+npm start        # http://localhost:4202 で起動
 npm run build    # 本番ビルド
 ```
 
@@ -43,21 +46,27 @@ npm run build    # 本番ビルド
 - Angular 22（standalone components / signals）
 - Angular Material（Material 3 テーマ）
 - papaparse（CSV パース）
+- Google Maps JavaScript API / Places API v1（店舗情報拡充・地図表示、ユーザー操作起点のみ）
+- Firebase（Auth + Firestore）— ホワイトリスト登録済みアカウントがログインした場合のみ使うオプトインのクラウド同期
 - 永続化: localStorage（JSON 入出力対応）
 
 ## データモデル
 
 ```ts
 interface Restaurant {
-  id: string;        // 自動採番
-  name: string;      // 店名 (CSV: Title)
-  note?: string;     // メモ (CSV: Note)
-  url?: string;      // Google Maps リンク (CSV: URL)
-  area: string;      // エリア (CSV ファイル名)
-  genres: string[];  // ジャンルタグ（手動）
-  moods: string[];   // 気分・その他タグ（手動）
+  id: string;          // 自動採番
+  name: string;        // 店名 (CSV: Title)
+  note?: string;       // メモ (CSV: Note)
+  url?: string;        // Google Maps リンク (CSV: URL)
+  area: string;        // エリア (CSV ファイル名)
+  genres: string[];    // ジャンルタグ（手動 or Places API取得結果の自動反映）
+  moods: string[];     // 気分・その他タグ（手動）
+  places?: PlacesInfo; // Places APIで取得した店舗情報のキャッシュ
+  deleted?: boolean;   // 論理削除フラグ（クラウド同期の削除伝播用）
 }
 ```
+
+詳細なアーキテクチャ・データフローは [ARCHITECTURE.md](ARCHITECTURE.md) を参照。
 
 ## ライセンス・免責
 
@@ -67,5 +76,6 @@ interface Restaurant {
 - [利用規約（TERMS）](docs/TERMS.md)
 - [プライバシーポリシー（PRIVACY）](docs/PRIVACY.md)
 - [ライセンス（LICENSE）](docs/LICENSE.md)
+- [脆弱性報告について（SECURITY）](SECURITY.md)
 
 本アプリは現状有姿で提供され、利用に起因する損害について、法令上許容される範囲で開発者は責任を負いません。
