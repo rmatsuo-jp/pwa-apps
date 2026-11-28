@@ -75,7 +75,7 @@ Google Mapの保存リスト（CSV）取込→ジャンル・気分タグ絞込�
 
 ## 開発サーバーのポート
 
-既定ポートは`angular.json`の`architect.serve.options.port`で**4202**固定（study-english=4200/career-roadmap=4201と分離、3システム同時起動可能にするため）。
+既定ポートは`angular.json`の`architect.serve.options.port`で**4202**固定（他アプリと同時起動できるようにするため）。
 
 ## 技術識別子の命名
 
