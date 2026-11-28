@@ -186,7 +186,7 @@ i18n翻訳キーであり、旧データには存在しないため任意。
 
 ### セキュリティルール
 
-正典: [firestore.rules](../firestore.rules)（リポジトリルート）
+正典: [firestore.rules.template](../firestore.rules.template)（`firestore.rules` は生成物）
 
 ```
 rules_version = '2';
@@ -212,8 +212,10 @@ service cloud.firestore {
 ```
 
 ホワイトリスト方式（許可済みメールアドレス＋`email_verified`必須）＋本人UID限定の二重チェック。許可済みメール
-アドレスの一覧は[auth.constants.ts](../src/app/core/firebase/auth.constants.ts)（クライアント側のログイン許可判定）
-と必ず同期させること。ルール変更時は `firebase deploy --only firestore:rules` で反映する。
+アドレスはリポジトリに置かず、環境変数 `ALLOWED_SYNC_EMAILS`（カンマ区切り）から
+[生成スクリプト](../../../tools/generate-firestore-rules.mjs)がテンプレートへ埋め込む。クライアントは許可リストを持たず、
+ルールに拒否されたらサインアウトする。ルール変更時は `ALLOWED_SYNC_EMAILS` を設定して
+`firebase deploy --only firestore:rules` で反映する。
 
 ### コレクション構成
 

@@ -5,21 +5,22 @@ rules_version = '2';
 // 読み書きできる。それ以外（未マッチパス・非許可ユーザー）はすべて拒否する。
 // 目的: アプリは GitHub Pages で公開されており誰でもログインを試せるため、
 //       第三者によるオーナーの Firebase 無料枠消費を防ぐ。
-// メール追加時はクライアント側の src/app/core/firebase/auth.constants.ts と必ず同期させること。
-// 反映方法: firebase deploy --only firestore:rules
+// 許可メールは環境変数 ALLOWED_SYNC_EMAILS から tools/generate-firestore-rules.mjs が埋め込む。
+// firestore.rules は生成物なので直接編集せず、このテンプレートを編集する。
+// 反映方法: ALLOWED_SYNC_EMAILS を設定して firebase deploy --only firestore:rules
 service cloud.firestore {
   match /databases/{database}/documents {
     // 許可ユーザー判定: Google SSO の ID トークンに含まれるメールがホワイトリストにあり、
     // かつメール所有が検証済み（email_verified）であること。
     function isAllowedUser() {
       return request.auth != null
-        && request.auth.token.email in ['user@example.com']
+        && request.auth.token.email in [__ALLOWED_SYNC_EMAILS__]
         && request.auth.token.email_verified == true;
     }
 
-    // apps/media_log/users/{uid}/... 配下は許可ユーザーかつ本人のUIDのみ読み書き可能。
-    // works/groups/units の3コレクション（Phase 2, core/media/media-firestore-sync.service.ts）を含む。
-    match /apps/media_log/users/{uid}/{document=**} {
+    // apps/lunch_roulette/users/{uid}/restaurants/{restaurantId}
+    // 許可ユーザーかつ本人の UID のドキュメントだけを許可。
+    match /apps/lunch_roulette/users/{uid}/restaurants/{restaurantId} {
       allow read, write: if isAllowedUser() && request.auth.uid == uid;
     }
   }

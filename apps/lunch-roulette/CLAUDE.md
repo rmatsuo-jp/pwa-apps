@@ -36,7 +36,7 @@ Google Mapの保存リスト（CSV）取込→ジャンル・気分タグ絞込�
 - `services/settings-store.ts` — `googleMapsApiKey`（設定画面入力値）・テーマ・昼休み時間をlocalStorage永続化。`environment.ts`値より優先。
 - `core/release-notes/` — `ReleaseNotesService`（`CHANGELOG.md`をfetchしてバージョン別にパース、既読バージョンをlocalStorage管理）と起動時の新機能モーダル`WhatsNewDialog`。初回起動時は現在バージョンを黙って既読にしてモーダルを出さない。表示部品は`shared/ui/release-note-entry/`（設定画面と共通）。
 - `core/firebase/firebase.init.ts` — Firebase App/Auth/Firestoreの初期化。
-- `core/firebase/auth.service.ts` — `AuthService`。Googleポップアップログイン、`auth.constants.ts`のメールアドレスホワイトリストでログイン可否判定。
+- `core/firebase/auth.service.ts` — `AuthService`。Googleポップアップログイン、`sync-access.ts`でFirestoreルールに拒否されたユーザーはサインアウトする。
 - `services/restaurant-sync.service.ts` — `RestaurantSyncService`。ログイン済みの場合のみ動作するFirestore双方向同期。id単位マージで、内容は`updatedAt`が新しい側を採用（同時刻はローカル優先）、削除は片方でも削除なら削除（tombstone伝播）。以後`effect()`で差分のみ自動push。同期済みスナップショットは**書き込み成功後**に更新する（失敗分を再送するため）。エラーは`syncError` signalで設定画面に表示。未ログイン時は一切通信しない。
 - `pages/recommend/` — タグ絞込ランチ提案（トップページ）。地図表示、現在地距離順/評価順ソート、評価・レビュー件数・距離・直近被り回避を加味したスコアリングで1件選出（`RestaurantStore.recentPickedIds`で被り回避、同点はランダム）。フィルタ/ソート状態（`RecommendFilterService`/`RecommendSortService`）は**コンポーネントスコープ**で提供する（画面固有のUI状態のため）。
 - `pages/data/` — CSV取込&タグ付け・データ管理・Places情報取得ボタン。
@@ -52,7 +52,7 @@ Google Mapの保存リスト（CSV）取込→ジャンル・気分タグ絞込�
 
 整形は Prettier（`npx prettier --write .`）。CIは`npx prettier --check .`で検証するため、コミット前に整形すること。ESLint設定は`eslint.config.js`（angular-eslint、`app`プレフィックス強制、テンプレートa11yの一部は一時無効）。
 
-`check:whitelist`（`prebuild`/`pretest`で自動実行）が`auth.constants.ts`と`firestore.rules`の許可メール一覧の一致を検証する。片方だけ編集するとビルドが落ちるので、必ず両方を更新すること。
+許可メールはリポジトリに置かない。`firestore.rules.template`を編集し、`firestore.rules`はデプロイ時に環境変数`ALLOWED_SYNC_EMAILS`から生成する。
 
 ## バージョン運用
 

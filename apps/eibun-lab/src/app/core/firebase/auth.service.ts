@@ -2,9 +2,8 @@
  * @file Google SSO 認証を担うサービス。
  * Firebase Auth の onAuthStateChanged を signal に流し込み、ログイン状態をリアクティブに公開する。
  * login()（Google: popup→redirect フォールバック）・logout() を提供する。同期処理は FirestoreSyncService が user signal を監視して実行する。
- * クラウド同期はホワイトリスト制（auth.constants.ts）: 非許可メールのログインは即サインアウトし、
+ * クラウド同期はホワイトリスト制（firestore.rules）: ルールに拒否されたユーザーは即サインアウトし、
  * loginError signal に理由を流す（user signal には載せないため同期も発火しない）。
- * 真の防御は firestore.rules 側で行われ、ここはあくまで UX（分かりやすい拒否表示）を担う。
  */
 import { Injectable, signal } from '@angular/core';
 import {
@@ -17,7 +16,7 @@ import {
   type User,
 } from 'firebase/auth';
 import { auth } from './firebase.init';
-import { isAllowedSyncUser } from './auth.constants';
+import { hasSyncAccess } from './sync-access';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -33,11 +32,34 @@ export class AuthService {
   private _loginError = signal<string | null>(null);
   readonly loginError = this._loginError.asReadonly();
 
+  // 権限確認中に認証状態が変わった場合、古い確認結果を捨てるための通し番号
+  private authSequence = 0;
+
   constructor() {
     // Firebase 管理外で発火するコールバックを signal に反映する（NgZone 不要）
-    // popup・redirect どちらのログインもここを通るため、ホワイトリスト検査はこの1箇所で行う。
-    onAuthStateChanged(auth, (user) => {
-      if (user && !isAllowedSyncUser(user.email)) {
+    // popup・redirect どちらのログインもここを通るため、権限の確認はこの1箇所で行う。
+    onAuthStateChanged(auth, (user) => void this.applyAuthState(user));
+    // リダイレクト方式でログインした場合、戻ってきた際に結果を回収する
+    // （状態反映自体は onAuthStateChanged が担当。ここはエラー検知のため）
+    getRedirectResult(auth).catch((err) =>
+      console.error('[AuthService] リダイレクトログインの結果取得に失敗:', err),
+    );
+  }
+
+  // ── 認証状態の反映 ────────────────────────────────────────────────
+  private async applyAuthState(user: User | null): Promise<void> {
+    const sequence = ++this.authSequence;
+    // 別ユーザーに切り替わる場合、確認が終わるまで前のユーザーを残さない
+    if (user?.uid !== this._user()?.uid) {
+      this._user.set(null);
+    }
+    if (user) {
+      const allowed = await hasSyncAccess(user.uid);
+      if (sequence !== this.authSequence) return;
+      if (allowed) {
+        this._loginError.set(null);
+        this._user.set(user);
+      } else {
         // 非許可ユーザー: user signal に載せず（= 同期を発火させず）即サインアウトする
         this._loginError.set(
           'このアプリのクラウド同期は許可されたユーザーのみ利用できます。ログインなしでもローカル保存で全機能を利用できます。',
@@ -45,20 +67,9 @@ export class AuthService {
         signOut(auth).catch((err) =>
           console.error('[AuthService] 非許可ユーザーのサインアウトに失敗:', err),
         );
-        this._ready.set(true);
-        return;
       }
-      if (user) {
-        this._loginError.set(null);
-      }
-      this._user.set(user);
-      this._ready.set(true);
-    });
-    // リダイレクト方式でログインした場合、戻ってきた際に結果を回収する
-    // （状態反映自体は onAuthStateChanged が担当。ここはエラー検知のため）
-    getRedirectResult(auth).catch((err) =>
-      console.error('[AuthService] リダイレクトログインの結果取得に失敗:', err),
-    );
+    }
+    this._ready.set(true);
   }
 
   // ── ログイン（Google） ────────────────────────────────────────────

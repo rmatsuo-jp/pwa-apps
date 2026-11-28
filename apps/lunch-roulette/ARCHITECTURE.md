@@ -251,7 +251,7 @@ flowchart TD
 flowchart TD
     Start(("ユーザー操作\nGoogleログインボタン")) --> Popup["signInWithPopup"]
     Popup -->|失敗| Redirect["signInWithRedirect"]
-    Popup -->|成功| Check{"ホワイトリスト\n(auth.constants.ts)？"}
+    Popup -->|成功| Check{"ホワイトリスト\n(firestore.rules)？"}
     Redirect --> Check
     Check -->|non-whitelisted| SignOut["即signOut\n（通信は継続しない）"]:::ext
     Check -->|whitelisted| Merge["id単位でローカル/クラウドをマージ\n(deletedはOR, tombstone優先)"]:::fb

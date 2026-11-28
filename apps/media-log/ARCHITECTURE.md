@@ -179,9 +179,9 @@ graph TD
 ## 4. 認証（プラットフォーム共通パターン）
 
 `AuthService`（core/firebase）が Google SSO ログイン状態を `user` signal で保持する。
-クラウド同期はホワイトリスト制（`auth.constants.ts` の `ALLOWED_SYNC_EMAILS`、Firestore側は
-`firestore.rules` の `isAllowedUser()`）で、許可されたユーザーの本人 UID サブツリーのみ
-読み書きできる。
+クラウド同期はホワイトリスト制（`firestore.rules.template` の `isAllowedUser()`。許可メールはデプロイ時に
+環境変数 `ALLOWED_SYNC_EMAILS` から埋め込む）で、許可されたユーザーの本人 UID サブツリーのみ
+読み書きできる。クライアントはルールに拒否されたらサインアウトする（`sync-access.ts`）。
 
 ---
 

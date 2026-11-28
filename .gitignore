@@ -4,3 +4,5 @@ dist/
 .nx/
 coverage/
 *.log
+# tools/generate-firestore-rules.mjs の生成物
+apps/*/firestore.rules
