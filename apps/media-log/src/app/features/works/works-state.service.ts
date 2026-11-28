@@ -28,7 +28,12 @@ export interface DuplicateWorkMatch {
 }
 
 // title/titleAlt（ローマ字/英語表記）を総当たりで比較し、いずれかの組み合わせが一致すればtrue。
-function titlesMatchAny(aTitle: string, aAlt: string | undefined, bTitle: string, bAlt?: string): boolean {
+function titlesMatchAny(
+  aTitle: string,
+  aAlt: string | undefined,
+  bTitle: string,
+  bAlt?: string,
+): boolean {
   const as = [aTitle, aAlt].filter((t): t is string => !!t);
   const bs = [bTitle, bAlt].filter((t): t is string => !!t);
   return as.some((a) => bs.some((b) => titlesMatch(a, b)));
@@ -113,7 +118,9 @@ export class WorksStateService {
   findPossibleDuplicates(result: ExternalWorkSearchResult): DuplicateWorkMatch[] {
     const byExternalId = this.works().find(
       (w) =>
-        !w.deleted && w.externalSource === result.externalSource && w.externalId === result.externalId,
+        !w.deleted &&
+        w.externalSource === result.externalSource &&
+        w.externalId === result.externalId,
     );
     if (byExternalId) return [{ work: byExternalId, matchType: 'externalId' }];
 

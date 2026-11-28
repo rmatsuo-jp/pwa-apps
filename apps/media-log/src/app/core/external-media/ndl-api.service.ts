@@ -89,7 +89,9 @@ export class NdlApiService {
 
         const identifiers = Array.from(bibResource.getElementsByTagNameNS('*', 'identifier'));
         const isbnEl = identifiers.find((el) =>
-          el.getAttributeNS('http://www.w3.org/1999/02/22-rdf-syntax-ns#', 'datatype')?.endsWith('/ISBN'),
+          el
+            .getAttributeNS('http://www.w3.org/1999/02/22-rdf-syntax-ns#', 'datatype')
+            ?.endsWith('/ISBN'),
         );
         const isbn = textOf(isbnEl ?? null);
         if (isbn) found.set(volumeNumber, normalizeIsbn(isbn));

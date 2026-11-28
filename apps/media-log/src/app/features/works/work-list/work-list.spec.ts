@@ -75,9 +75,7 @@ describe('WorkList', () => {
   });
 
   it('ページングは端数を切り上げ、範囲外への移動を無視する', () => {
-    const works = Array.from({ length: 25 }, (_, i) =>
-      work({ id: `w${i}`, mediaType: 'manga' }),
-    );
+    const works = Array.from({ length: 25 }, (_, i) => work({ id: `w${i}`, mediaType: 'manga' }));
     const list = setup(works);
     list.onPageSizeChange(12);
     expect(list['totalPages']()).toBe(3);

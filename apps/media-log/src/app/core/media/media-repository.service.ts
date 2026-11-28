@@ -26,7 +26,8 @@ export class MediaRepositoryService {
 
   // ── Series ───────────────────────────────────────────────────────
   createSeries(
-    input: Pick<Series, 'mediaType' | 'title' | 'wantToConsume'> & Partial<Pick<Series, 'coverImageUrl'>>,
+    input: Pick<Series, 'mediaType' | 'title' | 'wantToConsume'> &
+      Partial<Pick<Series, 'coverImageUrl'>>,
   ): Series {
     const now = nowIso();
     const series: Series = { id: newId(), createdAt: now, updatedAt: now, ...input };
@@ -52,7 +53,9 @@ export class MediaRepositoryService {
   // ── Work ─────────────────────────────────────────────────────────
   createWork(
     input: Pick<Work, 'mediaType' | 'title' | 'wantToConsume'> &
-      Partial<Pick<Work, 'seriesId' | 'titleAlt' | 'externalSource' | 'externalId' | 'coverImageUrl'>>,
+      Partial<
+        Pick<Work, 'seriesId' | 'titleAlt' | 'externalSource' | 'externalId' | 'coverImageUrl'>
+      >,
   ): Work {
     const now = nowIso();
     const work: Work = { id: newId(), createdAt: now, updatedAt: now, ...input };

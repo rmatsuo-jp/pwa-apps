@@ -111,9 +111,7 @@ function matchFirst(text: string, patterns: RegExp[]): number | null {
 }
 
 function parseVolumeNumber(volumeInfo: GoogleBooksVolumeInfo, seriesTitle: string): number | null {
-  const text = toHalfWidthDigits(
-    [volumeInfo.title, volumeInfo.subtitle].filter(Boolean).join(' '),
-  );
+  const text = toHalfWidthDigits([volumeInfo.title, volumeInfo.subtitle].filter(Boolean).join(' '));
   const seriesMatch = text.match(new RegExp(escapeRegExp(toHalfWidthDigits(seriesTitle)), 'i'));
   if (seriesMatch?.index != null) {
     const remainder = text.slice(seriesMatch.index + seriesMatch[0].length);
@@ -162,7 +160,8 @@ export class GoogleBooksApiService {
     params.set('country', 'JP');
     params.set('maxResults', String(PAGE_SIZE));
     params.set('startIndex', String(startIndex));
-    const apiKey = this.settingsStore.getSettings().googleBooksApiKey || environment.googleBooksApiKey;
+    const apiKey =
+      this.settingsStore.getSettings().googleBooksApiKey || environment.googleBooksApiKey;
     if (apiKey) params.set('key', apiKey);
     return this.http.get<GoogleBooksSearchResponse>(`${GOOGLE_BOOKS_API}?${params}`).pipe(
       map((res) => ({ totalItems: res.totalItems ?? 0, items: res.items ?? [] })),
@@ -186,7 +185,7 @@ export class GoogleBooksApiService {
       const isbn10 = rawIsbn10 ? normalizeIsbn(rawIsbn10) : undefined;
       const isbn13 = rawIsbn13
         ? normalizeIsbn(rawIsbn13)
-        : (isbn10 ? isbn10ToIsbn13(isbn10) : null) ?? undefined;
+        : ((isbn10 ? isbn10ToIsbn13(isbn10) : null) ?? undefined);
       matches.push({
         isbn13,
         isbn10,
