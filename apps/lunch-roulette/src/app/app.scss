@@ -1,0 +1,208 @@
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh; // dvh非対応環境向けフォールバック
+  height: 100dvh;
+  background: var(--mat-sys-surface);
+  // app-nav自身の高さ決定には使わない（自己参照によるResizeObserver増殖ループを避けるため）。
+  // .app-contentがapp-nav分の余白を確保するためだけに参照する。
+  // この値はJS実行前の初期値・フォールバックに過ぎず、app.tsのResizeObserverが
+  // #bottomNavの実高さ（ラベル折り返し等で変動しうる）で同じ要素に上書きする。
+  --bottom-nav-height: 4.5rem;
+  // モバイル用ページヘッダー（テキスト1行のみで高さが変動しないため固定値でよい。bottom-nav-heightと異なりResizeObserverは不要）
+  --app-header-height: 3rem;
+}
+
+.app-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  height: var(--app-header-height);
+  padding: env(safe-area-inset-top) 16px 0;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.app-content {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 16px;
+  padding-top: calc(var(--app-header-height) + env(safe-area-inset-top) + 16px);
+  padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom));
+}
+
+.app-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface);
+  padding-bottom: env(safe-area-inset-bottom);
+  z-index: 10;
+}
+
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 0;
+  text-decoration: none;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.7rem;
+  font-weight: 500;
+  transition: color 0.2s;
+
+  &.active {
+    color: var(--mat-sys-primary);
+    background: var(--mat-sys-secondary-container);
+    border-radius: 12px;
+    margin: 4px 4px;
+    padding: 4px 0;
+  }
+
+  mat-icon {
+    flex-shrink: 0;
+  }
+}
+
+// ── サイドバーヘッダー（タイトル+格納ボタン。モバイルの下部タブバーでは不要なので既定は非表示） ──
+.sidebar-header {
+  display: none;
+}
+
+// ── PC レイアウト（768px 以上）────────────────────────────────────
+@media (min-width: 768px) {
+  .app-shell {
+    flex-direction: row;
+    // サイドバー化するため下部タブ用の余白確保は不要
+    --bottom-nav-height: 0rem;
+  }
+
+  // PCではサイドバーにアプリ名が表示されるため、モバイル用ページヘッダーは不要
+  .app-header {
+    display: none;
+  }
+
+  .app-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: auto;
+    width: 220px;
+    height: 100vh;
+    flex-direction: column;
+    align-items: stretch;
+    border-top: none;
+    border-right: 1px solid var(--mat-sys-outline-variant);
+    padding-bottom: 0;
+    transition: width 0.2s ease;
+
+    &.collapsed {
+      width: 64px;
+
+      .nav-item {
+        justify-content: center;
+        padding: 14px 0;
+
+        span {
+          display: none;
+        }
+      }
+    }
+  }
+
+  .sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: 0 0 auto;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+
+    .collapsed & {
+      justify-content: center;
+      padding: 12px 0;
+    }
+  }
+
+  .sidebar-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--mat-sys-on-surface);
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+
+    .sidebar-logo {
+      flex: 0 0 auto;
+      width: 24px;
+      height: 24px;
+    }
+
+    .collapsed & span {
+      display: none;
+    }
+  }
+
+  .sidebar-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    padding: 6px;
+    border: none;
+    background: none;
+    color: var(--mat-sys-on-surface-variant);
+    cursor: pointer;
+  }
+
+  .nav-item {
+    flex: 0 0 auto;
+    flex-direction: row;
+    justify-content: flex-start;
+    padding: 14px 20px;
+    font-size: 0.9375rem;
+    gap: 12px;
+  }
+
+  .app-content {
+    max-width: none;
+    padding-top: 16px;
+    padding-bottom: 16px;
+    margin-left: 220px;
+    width: calc(100% - 220px);
+    transition:
+      margin-left 0.2s ease,
+      width 0.2s ease;
+
+    > * {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+  }
+
+  .app-shell.sidebar-collapsed .app-content {
+    margin-left: 64px;
+    width: calc(100% - 64px);
+  }
+}

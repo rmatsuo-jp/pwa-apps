@@ -1,0 +1,43 @@
+/**
+ * @file public/favicon.svg から PWA 用 PNG アイコン群と favicon.ico を生成する。
+ *        再生成可能なよう scripts/ に常駐。実行: node scripts/generate-icons.mjs
+ */
+
+import sharp from 'sharp';
+import pngToIco from 'png-to-ico';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+// ── パス設定 ─────────────────────────────────────────────────
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const svgPath = join(root, 'public', 'favicon.svg');
+const iconsDir = join(root, 'public', 'icons');
+const svg = readFileSync(svgPath);
+
+mkdirSync(iconsDir, { recursive: true });
+
+// ── PWA 用 PNG（manifest のサイズに合わせる。透過背景・余白なし）───────────
+const sizes = [72, 96, 128, 144, 152, 192, 384, 512];
+
+/** SVG を指定サイズの透過 PNG にラスタライズ（デザインを全面に配置）*/
+async function renderPng(size) {
+  return sharp(svg, { density: 384 }).resize(size, size).png().toBuffer();
+}
+
+for (const size of sizes) {
+  const buf = await renderPng(size);
+  writeFileSync(join(iconsDir, `icon-${size}x${size}.png`), buf);
+  console.log(`generated icon-${size}x${size}.png`);
+}
+
+/** SVG を指定サイズの透過 PNG にラスタライズ（favicon.ico 用。背景合成なし）*/
+async function renderTransparentPng(size) {
+  return sharp(svg, { density: 384 }).resize(size, size).png().toBuffer();
+}
+
+// ── favicon.ico（16/32/48px マルチサイズ、背景透過）───────────
+const icoBuffers = await Promise.all([16, 32, 48].map((s) => renderTransparentPng(s)));
+const ico = await pngToIco(icoBuffers);
+writeFileSync(join(root, 'public', 'favicon.ico'), ico);
+console.log('generated favicon.ico');

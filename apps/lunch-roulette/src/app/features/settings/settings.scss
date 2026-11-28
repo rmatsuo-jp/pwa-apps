@@ -1,0 +1,62 @@
+/* @file 設定ページのスタイル。表示テーマ・APIキー設定・クラウド同期カードの見た目を整える
+   （バージョン情報カードのスタイルは release-notes-panel/ 側にある）。
+   カードの幅・余白・見出しは styles.scss の .page-section / .section-title に統一済み。 */
+.theme-toggle-group {
+  width: 100%;
+  max-width: 100%;
+  display: flex;
+
+  mat-button-toggle {
+    flex: 1;
+  }
+}
+
+.api-key-field {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.api-key-actions {
+  display: flex;
+  gap: 8px;
+  margin: 4px 0 8px;
+}
+
+.status {
+  margin: 0;
+}
+
+.account-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.account-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.account-avatar-fallback {
+  width: 40px;
+  height: 40px;
+  font-size: 40px;
+  flex-shrink: 0;
+}
+
+.account-info {
+  min-width: 0;
+}
+
+.account-name {
+  margin: 0;
+  font-weight: 500;
+}
+
+.account-email {
+  margin: 0;
+}
