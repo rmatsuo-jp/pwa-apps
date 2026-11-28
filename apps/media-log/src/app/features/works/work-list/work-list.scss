@@ -1,0 +1,117 @@
+@use '../_work-grid' as workGrid;
+
+// ── タイトルとマンガ/アニメ絞り込みトグルを横並びに配置 ──
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+
+  .page-title {
+    margin: 0;
+  }
+}
+
+// ── 追加フォームと作品グリッドの領域分離 ──
+.add-section {
+  margin-bottom: 1.25rem;
+}
+
+.work-section {
+  .hint:only-child {
+    margin: 0;
+  }
+}
+
+// ── 件数表示・ページング ──
+.work-summary {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  margin-bottom: 0.75rem;
+}
+
+.pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 1.25rem;
+}
+
+.pagination-status {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+.page-size-select {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+// ── 作品カード。画像優先のグリッド表示（画像下部にタイトル）。共通recipeは_work-grid.scssを使用 ──
+@include workGrid.work-grid;
+
+@media (min-width: 768px) {
+  .work-badge,
+  .next-unread-badge {
+    ::ng-deep .badge {
+      font-size: 0.9rem;
+      padding: 0.3rem 0.75rem;
+    }
+  }
+
+  .want-mark {
+    font-size: 1.2rem;
+    padding: 0.1rem 0.45rem;
+  }
+}
+
+// work-list固有の追加バッジ（次に見る/全巻既読/読みたいマーク）。overlay表示は[solid]で共通化。
+// work-badge（メディア種別）はニュートラル配色のため[solid]の対象外、個別に不透明化する。
+.work-badge {
+  ::ng-deep .badge {
+    background: var(--color-surface);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+}
+
+.next-unread-badge {
+  position: absolute;
+  bottom: var(--space-1);
+  left: var(--space-1);
+}
+
+.all-read-badge {
+  position: absolute;
+  bottom: var(--space-1);
+  left: var(--space-1);
+}
+
+.want-mark {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+  color: var(--color-warning);
+  background: var(--color-surface);
+  border-radius: var(--radius-pill);
+  padding: 0.05rem 0.35rem;
+}
+
+// ── 作品カバー右クリックメニュー（表紙候補選択＋削除） ──
+.modal-title {
+  font-weight: 700;
+  margin: 0 0 0.75rem;
+}
+
+.cover-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  gap: 0.5rem;
+  max-width: 20rem;
+  margin-bottom: 0.75rem;
+}

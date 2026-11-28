@@ -1,0 +1,94 @@
+<!-- @file Settings ページテンプレート。セクション順はテーマ → 法的情報 → GitHubリポジトリ → バージョン情報 → アカウント（Google SSO 同期）。 -->
+<div class="page">
+  <h1 class="page-title">設定</h1>
+
+  <div class="form-group">
+    <label class="label">外観テーマ</label>
+    <div class="theme-toggle">
+      <button
+        class="theme-btn"
+        [class.active]="settings().theme === 'light'"
+        (click)="updateTheme('light')"
+        type="button"
+      >
+        ライト
+      </button>
+      <button
+        class="theme-btn"
+        [class.active]="settings().theme === 'dark'"
+        (click)="updateTheme('dark')"
+        type="button"
+      >
+        ダーク
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Google Books APIキー（マンガの巻情報取得に使用） ── -->
+  <div class="form-group">
+    <label class="label">Google Books APIキー</label>
+    <p class="hint">
+      マンガの巻情報取得（Google Books API）に使用します。
+      <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener"
+        >Google Cloud Console</a
+      >でBooks APIを有効化し、HTTPリファラー制限付きのキーを発行してください。
+      入力したキーはこの端末のlocalStorageにのみ保存されます。
+    </p>
+    <div class="api-key-row">
+      <input
+        class="text-input"
+        [type]="showApiKey() ? 'text' : 'password'"
+        [value]="apiKeyInput()"
+        (input)="apiKeyInput.set($any($event.target).value)"
+        autocomplete="off"
+        placeholder="AIza..."
+      />
+      <button class="btn-secondary" type="button" (click)="toggleShowApiKey()">
+        {{ showApiKey() ? '隠す' : '表示' }}
+      </button>
+      <button class="btn-primary" type="button" (click)="saveApiKey()">保存</button>
+      @if (hasSavedApiKey()) {
+        <button class="btn-secondary" type="button" (click)="clearApiKey()">削除</button>
+      }
+    </div>
+  </div>
+
+  <!-- ── 法的情報（データの送信先・利用条件・免責事項） ── -->
+  <div class="form-group">
+    <label class="label">法的情報</label>
+    <p class="hint">
+      <a routerLink="/legal/privacy">プライバシーポリシー</a> ・
+      <a routerLink="/legal/terms">利用規約</a> ・
+      <a routerLink="/legal/disclaimer">免責事項</a>
+    </p>
+  </div>
+
+  <!-- ── GitHubリポジトリ ─────────── -->
+  <div class="form-group">
+    <label class="label">GitHub</label>
+    <p class="hint">
+      <a [href]="githubUrl" target="_blank" rel="noopener">{{ githubUrl }}</a>
+    </p>
+  </div>
+
+  <!-- ── バージョン情報 ─────────── -->
+  <div class="form-group">
+    <label class="label">バージョン情報</label>
+    <p class="hint">v{{ appVersion }}（{{ releaseDate }}）</p>
+    <details class="release-notes">
+      <summary>リリースノートを表示</summary>
+      @for (release of releaseNotes(); track release.version) {
+        <div class="release-note">
+          <p class="release-note-title">v{{ release.version }}（{{ release.date }}）</p>
+          <ul>
+            @for (item of release.items; track item) {
+              <li>{{ item }}</li>
+            }
+          </ul>
+        </div>
+      }
+    </details>
+  </div>
+
+  <app-account-panel />
+</div>
