@@ -1,0 +1,307 @@
+<!-- @file Practice ページテンプレート。日付選択・APIキー未設定時の設定ページ誘導バナー・
+     入力エリア・エラー表示・送信ボタン・添削中の進捗バー＋自動表示の待機中クイズ（完了で自動的に結果へ切り替わる）・
+     添削結果（元の英作文 + 使用Geminiモデル（historyタブと共通のi18nキー・見た目） + 評価スコアパネル +
+     添削後の英文Markdown + レベルアップした英文Markdown + 添削解説5項目Markdown + ミスリスト）に加え、
+     JSONテンプレートで複数日分の英作文をまとめてアップロード・一括添削・進捗表示する一括添削セクションを含む。
+     添削解説5項目（proseSections、1項目ずつ独立表示。旧データは proseText の単一ブロックにフォールバック）・
+     ミス説明（explanationText）・カテゴリ（categoryText）は
+     i18n.lang() に追随して表示言語が切り替わる（practice.ts のヘルパー参照）。
+     待機中クイズ＋進捗バーはスクロールなしで解答できるよう、日付・入力欄より上（タイトル直下）に配置する。
+     日付選択の右側にはテーマ提案カード（練習用の静的候補、practice-themes.data.ts）の枠を常時表示する。
+     カードの中身は未クリックのあいだプレースホルダー文言を出し、クリックして初めて1件のテーマ文が現れる
+     （以降のクリックでは別の候補に入れ替わる）。入力欄は自分で書いた英文専用のため、
+     カードはクリックしても入力欄には挿入されない表示専用。
+     添削実績を新規解除した際は、実績解除トースト（state.newlyUnlocked()）を画面下部固定で表示し、
+     4秒後に自動的に消す（features/drill/drill.html と同じ視覚言語・i18nキーを使う）。 -->
+<div class="page">
+  <h1 class="page-title">{{ i18n.t('practice.title') }}</h1>
+
+  @if (state.newlyUnlocked().length > 0) {
+    <!-- ── 実績解除トースト（添削ページ内のみ表示。SCSS で画面下部に固定配置する） ── -->
+    <div class="achievement-toast">
+      <strong>{{ i18n.t('achievements.toast.heading') }}</strong>
+      <ul>
+        @for (id of state.newlyUnlocked(); track id) {
+          <li>{{ i18n.t(state.achievementTitleKey(id)) }}</li>
+        }
+      </ul>
+      <button class="btn-secondary" (click)="state.dismissNewlyUnlocked()">
+        {{ i18n.t('achievements.toast.dismiss') }}
+      </button>
+    </div>
+  }
+
+  <!-- ── 添削中の実測進捗（ストリーミング受信のマイルストーン＋文字数比）＋待機中クイズ。
+       送信開始と同時に自動表示され、添削完了時に自動で閉じる。スクロールせず解けるようタイトル直下に置く。 ── -->
+  @if (state.loading()) {
+    <div class="progress-row">
+      <div class="bar-wrap">
+        <div class="bar" [style.width.%]="state.progress()"></div>
+      </div>
+      <span class="progress-percent">{{ state.progress() }}%</span>
+    </div>
+  }
+
+  @if (state.showQuiz()) {
+    <app-waiting-quiz />
+  }
+
+  <!-- ── 日付ラベル・テーマ提案見出しを1行目、日付入力欄・テーマカードを2行目に揃える2列グリッド。
+       テーマ提案カードの枠は常時表示し、クリックのたびに「初表示 → 別候補への入れ替え」を行う
+       （handleThemeCardClick に一本化。末尾の切り替えアイコンとホバー/フォーカス時の枠線変化で
+       「クリックで変わる」ことを暗示する）。入力欄は自分で書いた英文専用のため、
+       クリックしても入力欄への挿入はしない。 ── -->
+  <div class="date-row">
+    <label class="label date-label">{{ i18n.t('practice.date') }}</label>
+
+    <div class="theme-suggest-header">
+      <span class="label">{{ i18n.t('practice.themeSuggest.title') }}</span>
+    </div>
+
+    <input
+      class="input date-input"
+      type="date"
+      [value]="state.selectedDate()"
+      (input)="state.selectedDate.set($any($event.target).value)"
+    />
+
+    <div
+      class="theme-card"
+      role="button"
+      tabindex="0"
+      [attr.aria-label]="
+        state.themeRevealed()
+          ? i18n.t('practice.themeSuggest.cardLabel')
+          : i18n.t('practice.themeSuggest.placeholder')
+      "
+      (click)="state.handleThemeCardClick()"
+      (keydown.enter)="state.handleThemeCardClick()"
+      (keydown.space)="state.handleThemeCardClick()"
+    >
+      @if (state.themeRevealed()) {
+        <span class="theme-card-text">
+          {{ i18n.lang() === 'en' ? state.suggestedTheme().en : state.suggestedTheme().ja }}
+        </span>
+        <span class="theme-card-icon" aria-hidden="true">⟳</span>
+      } @else {
+        <span class="theme-card-text theme-card-placeholder">
+          {{ i18n.t('practice.themeSuggest.placeholder') }}
+        </span>
+      }
+    </div>
+  </div>
+
+  <!-- ── APIキー未設定時の設定ページ誘導（未設定のあいだ添削ボタンは押せない） ── -->
+  @if (!settingsStore.hasApiKey()) {
+    <div class="setup-box">
+      <span>{{ i18n.t('practice.setupRequired') }}</span>
+      <a class="setup-link" routerLink="/settings">{{ i18n.t('practice.setupLink') }}</a>
+    </div>
+  }
+
+  <div class="input-section">
+    <label class="label">{{ i18n.t('practice.inputLabel') }}</label>
+    <textarea
+      class="textarea"
+      [(ngModel)]="state.userText"
+      [ngModelOptions]="{ standalone: true }"
+      [placeholder]="i18n.t('practice.inputPlaceholder')"
+      rows="8"
+    ></textarea>
+  </div>
+
+  @if (state.error()) {
+    <div class="error-box">{{ state.error() }}</div>
+  }
+
+  <div class="actions">
+    <button class="btn-secondary" (click)="state.clear()" [disabled]="state.loading()">
+      {{ i18n.t('practice.clear') }}
+    </button>
+    <button
+      class="btn-primary"
+      (click)="state.submit()"
+      [disabled]="state.loading() || !state.userText().trim() || !settingsStore.hasApiKey()"
+    >
+      @if (state.loading()) {
+        <app-spinner></app-spinner> {{ i18n.t('practice.submitting') }}
+      } @else {
+        {{ i18n.t('practice.submit') }}
+      }
+    </button>
+  </div>
+
+  @if (state.result() && !state.showQuiz()) {
+    <div class="result-section">
+      <h2 class="section-title">{{ i18n.t('practice.original') }}</h2>
+      <div class="original-box">{{ state.result()!.original }}</div>
+
+      @if (state.result()!.model; as model) {
+        <p class="detail-model">{{ i18n.t('history.detailModel') }}: {{ modelLabel(model) }}</p>
+      }
+
+      <!-- ── 評価スコアパネル（<evaluation> JSON 由来。本文の解説文とは分離した厳格データ表示） ── -->
+      @if (state.result()!.evaluation; as ev) {
+        <h2 class="section-title">{{ i18n.t('practice.evaluation') }}</h2>
+        <div class="eval-panel">
+          <div class="eval-grid">
+            <div class="eval-card">
+              <span class="eval-name">{{ i18n.t('practice.evalOverall') }}</span>
+              <span class="eval-score">{{ ev.overallScore }}</span>
+              <span class="eval-cefr">{{ ev.overallCefr }}</span>
+            </div>
+            <div class="eval-card">
+              <span class="eval-name">{{ i18n.t('practice.evalGrammar') }}</span>
+              <span class="eval-score">{{ ev.grammarScore }}</span>
+              <span class="eval-cefr">{{ ev.grammarCefr }}</span>
+            </div>
+            <div class="eval-card">
+              <span class="eval-name">{{ i18n.t('practice.evalVocabulary') }}</span>
+              <span class="eval-score">{{ ev.vocabularyScore }}</span>
+              <span class="eval-cefr">{{ ev.vocabularyCefr }}</span>
+            </div>
+            <div class="eval-card">
+              <span class="eval-name">{{ i18n.t('practice.evalContent') }}</span>
+              <span class="eval-score">{{ ev.contentScore }}</span>
+              <span class="eval-cefr">{{ ev.contentCefr }}</span>
+            </div>
+          </div>
+          <div class="eval-density">
+            {{ i18n.t('practice.errorDensity') }}: <strong>{{ ev.errorDensity }}</strong>
+          </div>
+        </div>
+      }
+
+      @if (state.result()!.correctedText; as correctedText) {
+        <h2 class="section-title">{{ i18n.t('practice.correctedText') }}</h2>
+        <div class="result-box markdown-body" [innerHTML]="correctedTextHtml(correctedText)"></div>
+      }
+
+      @if (state.result()!.levelUpText; as levelUpText) {
+        <h2 class="section-title">{{ i18n.t('practice.levelUpText') }}</h2>
+        <div class="result-box markdown-body" [innerHTML]="toHtml(levelUpText)"></div>
+      }
+
+      <!-- ── 添削解説5項目。1項目ずつ独立タグから抽出されるため、1項目が欠けても他は正常表示される ── -->
+      @if (proseSections(state.result()!).length > 0) {
+        @for (section of proseSections(state.result()!); track section.heading) {
+          <h2 class="section-title">{{ section.heading }}</h2>
+          <div class="result-box markdown-body" [innerHTML]="toHtml(section.text)"></div>
+        }
+      } @else {
+        <h2 class="section-title">{{ i18n.t('practice.explanation') }}</h2>
+        <div
+          class="result-box markdown-body"
+          [innerHTML]="toHtml(proseText(state.result()!))"
+        ></div>
+      }
+
+      @if (state.result()!.mistakes.length > 0) {
+        <h2 class="section-title">{{ i18n.t('practice.mistakeList') }}</h2>
+        <div class="mistakes-list">
+          @for (m of state.result()!.mistakes; track m.original) {
+            <div class="mistake-card">
+              <app-badge>{{ categoryText(m) }}</app-badge>
+              <div class="mistake-row">
+                <span class="mistake-label">{{ i18n.t('practice.mistakeOriginal') }}</span>
+                <span class="mistake-original">{{ m.original }}</span>
+              </div>
+              <div class="mistake-row">
+                <span class="mistake-label correct">{{ i18n.t('practice.mistakeCorrected') }}</span>
+                <span class="mistake-corrected">{{ m.corrected }}</span>
+              </div>
+              <p class="mistake-explanation">{{ explanationText(m) }}</p>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  <!-- ── 一括添削: JSONテンプレートで複数日分の英作文をまとめて添削・保存する ── -->
+  <div class="bulk-section">
+    <h2 class="section-title">{{ i18n.t('practice.bulk.title') }}</h2>
+    <p class="bulk-hint">{{ i18n.t('practice.bulk.hint') }}</p>
+
+    <div class="bulk-actions">
+      <button class="btn-secondary" (click)="downloadHistoryAsTemplate()">
+        {{ i18n.t('practice.bulk.downloadFromHistory') }}
+      </button>
+      <button class="btn-secondary" (click)="triggerBulkUpload()">
+        {{ i18n.t('practice.bulk.selectFile') }}
+      </button>
+      <input
+        #bulkFileInput
+        type="file"
+        accept=".json"
+        hidden
+        (change)="onBulkFileSelected($event)"
+      />
+    </div>
+
+    @if (state.bulkEntries().length > 0) {
+      <div class="bulk-preview">
+        <h3 class="bulk-subtitle">
+          {{ i18n.t('practice.bulk.preview', { count: state.bulkEntries().length }) }}
+        </h3>
+        <div class="bulk-list">
+          @for (e of state.bulkEntries(); track e.date + e.text) {
+            <div class="bulk-item">
+              <span class="bulk-date">{{ e.date }}</span>
+              <span class="bulk-text"
+                >{{ e.text.slice(0, 40) }}{{ e.text.length > 40 ? '…' : '' }}</span
+              >
+            </div>
+          }
+        </div>
+        <div class="actions">
+          <button
+            class="btn-primary"
+            (click)="runBulk()"
+            [disabled]="state.bulkRunning() || !settingsStore.hasApiKey()"
+          >
+            @if (state.bulkRunning()) {
+              <app-spinner></app-spinner> {{ i18n.t('practice.bulk.running') }}
+            } @else {
+              {{ i18n.t('practice.bulk.run') }}
+            }
+          </button>
+        </div>
+      </div>
+    }
+
+    @if (state.bulkProgress().length > 0) {
+      <div class="bulk-progress">
+        <h3 class="bulk-subtitle">{{ i18n.t('practice.bulk.progress') }}</h3>
+        @for (p of state.bulkProgress(); track p.date + p.text) {
+          <div class="bulk-progress-item" [class]="'status-' + p.status">
+            <span class="bulk-date">{{ p.date }}</span>
+            <app-badge
+              [variant]="
+                p.status === 'success' ? 'success' : p.status === 'error' ? 'error' : 'default'
+              "
+            >
+              @switch (p.status) {
+                @case ('pending') {
+                  {{ i18n.t('practice.bulk.pending') }}
+                }
+                @case ('loading') {
+                  {{ i18n.t('practice.bulk.loading') }}
+                }
+                @case ('success') {
+                  {{ i18n.t('practice.bulk.success') }}
+                }
+                @case ('error') {
+                  {{ i18n.t('practice.bulk.error') }}
+                }
+              }
+            </app-badge>
+            @if (p.errorMessage) {
+              <span class="bulk-error-message">{{ p.errorMessage }}</span>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

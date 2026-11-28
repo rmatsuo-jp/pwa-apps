@@ -1,0 +1,40 @@
+rules_version = '2';
+
+// Firestore セキュリティルール。
+// クラウド同期はホワイトリスト制: 許可メールアドレスのユーザーのみ、本人 UID のサブツリーを
+// 読み書きできる。それ以外（未マッチパス・非許可ユーザー）はすべて拒否する。
+// 目的: アプリは GitHub Pages で公開されており誰でもログインを試せるため、
+//       第三者によるオーナーの Firebase 無料枠消費を防ぐ。
+// メール追加時はクライアント側の src/app/core/firebase/auth.constants.ts と必ず同期させること。
+// 反映方法: firebase deploy --only firestore:rules
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 許可ユーザー判定: Google SSO の ID トークンに含まれるメールがホワイトリストにあり、
+    // かつメール所有が検証済み（email_verified）であること。
+    function isAllowedUser() {
+      return request.auth != null
+        && request.auth.token.email in ['user@example.com']
+        && request.auth.token.email_verified == true;
+    }
+
+    // apps/eibun_lab/users/{uid}/sessions/{sessionId}
+    // 許可ユーザーかつ本人の UID のドキュメントだけを許可。
+    match /apps/eibun_lab/users/{uid}/sessions/{sessionId} {
+      allow read, write: if isAllowedUser() && request.auth.uid == uid;
+    }
+
+    // apps/eibun_lab/users/{uid}/drillProgress/{docId}
+    // ドリル習熟度・レベルアップ進捗（単一ドキュメント "data"）。同じく許可ユーザー本人のみ。
+    match /apps/eibun_lab/users/{uid}/drillProgress/{docId} {
+      allow read, write: if isAllowedUser() && request.auth.uid == uid;
+    }
+
+    // apps/eibun_lab/users/{uid}/gamification/{docId}
+    // 添削・穴埋めクイズ・穴あきタイピングの累積統計・実績解除状況（単一ドキュメント "data"）。
+    // 同じく許可ユーザー本人のみ。
+    match /apps/eibun_lab/users/{uid}/gamification/{docId} {
+      allow read, write: if isAllowedUser() && request.auth.uid == uid;
+    }
+
+  }
+}

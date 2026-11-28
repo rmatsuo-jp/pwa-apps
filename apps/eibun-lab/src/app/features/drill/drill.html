@@ -1,0 +1,507 @@
+<!-- @file Drill ページテンプレート。モード選択カードはカード全体がボタンで達成度バッジを表示する。
+     穴あきタイピング／穴埋めクイズ→出題→答え合わせ→次へ→結果サマリーの流れ
+     （穴あきタイピングのみ結果サマリーへは至らず、答え合わせ後は「次へ」で同じ文のまま／「中断」で文一覧に戻る）。
+     日本語訳はどのモードでも既定非表示で、「ヒント」ボタン押下時または答え合わせ後にのみ表示する。
+     穴埋めクイズ・穴あきタイピングともに、まず日付（＝1回の添削セッション）を選ぶ画面から始まり、
+     各日付には進捗バッジ（穴埋めクイズは習熟済み数/全体数、穴あきタイピングは完了数/全体数）を表示する。
+     穴あきタイピングはさらに 日付選択 → 文一覧選択 → 出題 の3段階。日付を選ぶとその日の文一覧（進捗バッジ付き）が
+     表示され、任意の文を選んで出題画面に進む（途中再開可）。
+     各文は maskLevel（0=全文表示〜maxLevel=全単語マスク）の一本道で進行し、正解のたびに隠れる単語が増える。
+     不正解時はタイポ（見えている単語のミス）なら据え置き、理解度不足（隠れている単語のミス）なら1段階戻る。
+     答え合わせ後は「次へ」で同じ文を更新後の maskLevel のまま再出題し、「中断」で文一覧選択画面に戻る
+     （別の文に進みたい場合は中断→文一覧から選び直す）。全マスク状態で正答し習熟達成した瞬間だけは
+     state.justMastered() を見て「文一覧に戻る」1ボタンに切り替える（採点後に進んだ maskLevel と
+     maxLevel の比較だと1段階早く習熟済み扱いになってしまうため、専用signalで判定する）。
+     日付・文ごとの進捗はセッションID単位で保存され、日付選択・文一覧の各画面で完了状況の確認・途中再開ができる。
+     全文言は i18n.t()（core/i18n/I18nService）経由で表示する。
+     文の習熟時・穴埋めクイズのパーフェクト時は shared/ui/celebration（モーダル＋紙吹雪）で祝う
+     （state.celebrationOpen()／文言は drill.ts の celebrationTitle 等が翻訳済みで渡す）。
+     お祝い表示中は実績トーストを出さず、解除した実績名はお祝いの中にまとめて表示する。
+     実績解除時は画面下部固定のトーストを表示し（state.newlyUnlocked()。4秒で自動的に消える）、
+     結果サマリー（clozeのみ）には
+     現在の連続正解自己ベスト・継続日数（state.gamificationStats()）を表示する。
+     出題中の進捗行（.progress-row）は「n / 全体数」に加え、2問目以降の連続正解を
+     「連続正解 n」として表示する（state.correctStreak()。強調度は state.streakTier() を
+     .combo--<tier> のクラス名に載せて SCSS 側で段階表現する）。
+     モード選択画面の先頭にはラボレベル（state.labLevel()。累積経験値ベース）のバーと、
+     今日のデイリーミッション（app-daily-missions／state.dailyMissions()）を置く。 -->
+<div class="page">
+  <h1 class="page-title">
+    {{
+      state.started()
+        ? i18n.t(state.mode() === 'levelup' ? 'drill.levelup.name' : 'drill.cloze.name')
+        : i18n.t('drill.title')
+    }}
+  </h1>
+
+  @if (state.celebrationOpen()) {
+    <!-- ── お祝い（習熟／パーフェクト）。同時解除された実績はトーストではなくこの中に出す ── -->
+    <app-celebration
+      [title]="celebrationTitle()"
+      [message]="celebrationMessage()"
+      [achievements]="celebrationAchievements()"
+      [closeLabel]="i18n.t('drill.celebrate.close')"
+      (closed)="state.dismissCelebration()"
+    ></app-celebration>
+  }
+
+  @if (state.newlyUnlocked().length > 0 && !state.celebrationOpen()) {
+    <!-- ── 実績解除トースト（ドリル画面内のみ表示。SCSS で画面下部に固定配置する） ── -->
+    <div class="achievement-toast">
+      <strong>{{ i18n.t('achievements.toast.heading') }}</strong>
+      <ul>
+        @for (id of state.newlyUnlocked(); track id) {
+          <li>{{ i18n.t(state.achievementTitleKey(id)) }}</li>
+        }
+      </ul>
+      <button class="btn-secondary" (click)="state.dismissNewlyUnlocked()">
+        {{ i18n.t('achievements.toast.dismiss') }}
+      </button>
+    </div>
+  }
+
+  @if (!state.started()) {
+    <!-- ── ラボレベル（累積経験値。モード選択画面の先頭に置く） ── -->
+    <div class="lab-level">
+      <div class="lab-level-header">
+        <strong>{{ i18n.t('drill.labLevel', { level: state.labLevel().level }) }}</strong>
+        <span class="lab-level-xp">
+          {{
+            i18n.t('drill.labLevelProgress', {
+              current: state.labLevel().inLevel,
+              needed: state.labLevel().needed,
+            })
+          }}
+        </span>
+      </div>
+      <app-progress-bar
+        [value]="state.labLevel().inLevel"
+        [max]="state.labLevel().needed"
+        size="sm"
+        tone="primary"
+      ></app-progress-bar>
+    </div>
+
+    <!-- ── 今日のデイリーミッション ── -->
+    <app-daily-missions [missions]="state.dailyMissions()"></app-daily-missions>
+
+    <!-- ── モード選択（スタート画面） ── -->
+    <div class="intro">
+      <button
+        class="mode-card"
+        (click)="state.start('cloze')"
+        [disabled]="state.clozeCount() === 0 && !state.isNewUser()"
+      >
+        <div class="mode-card-header">
+          <span class="mode-number">1</span>
+          <strong>{{ i18n.t('drill.cloze.name') }}</strong>
+        </div>
+        <p>{{ i18n.t('drill.cloze.desc') }}</p>
+        @if (state.clozeCount() === 0 && state.isNewUser()) {
+          <p class="empty-note">{{ i18n.t('drill.cloze.sampleNote') }}</p>
+        } @else {
+          <p class="intro-count">{{ i18n.t('drill.dayCount', { count: state.clozeCount() }) }}</p>
+          @if (state.clozeCount() === 0) {
+            <p class="empty-note">{{ i18n.t('drill.cloze.empty') }}</p>
+          } @else if (state.clozeAchievement(); as a) {
+            <span
+              class="achievement-badge"
+              [class.achievement-done]="a.done === a.total && a.total > 0"
+            >
+              {{ i18n.t('drill.achievement', { done: a.done, total: a.total }) }}
+            </span>
+          }
+        }
+      </button>
+
+      <button
+        class="mode-card"
+        (click)="state.start('levelup')"
+        [disabled]="state.levelUpCount() === 0 && !state.isNewUser()"
+      >
+        <div class="mode-card-header">
+          <span class="mode-number">2</span>
+          <strong>{{ i18n.t('drill.levelup.name') }}</strong>
+        </div>
+        <p>{{ i18n.t('drill.levelup.desc') }}</p>
+        @if (state.levelUpCount() === 0 && state.isNewUser()) {
+          <p class="empty-note">{{ i18n.t('drill.levelup.sampleNote') }}</p>
+        } @else {
+          <p class="intro-count">{{ i18n.t('drill.dayCount', { count: state.levelUpCount() }) }}</p>
+          @if (state.levelUpCount() === 0) {
+            <p class="empty-note">{{ i18n.t('drill.levelup.empty') }}</p>
+          } @else if (state.levelUpAchievement(); as a) {
+            <span
+              class="achievement-badge"
+              [class.achievement-done]="a.done === a.total && a.total > 0"
+            >
+              {{ i18n.t('drill.achievement', { done: a.done, total: a.total }) }}
+            </span>
+          }
+        }
+      </button>
+    </div>
+  } @else if (state.mode() === 'levelup' && !state.levelUpDateChosen()) {
+    <!-- ── 穴あきタイピング: 日付選択画面 ── -->
+    <div class="intro">
+      <div class="date-select-header">
+        <button class="btn-secondary" (click)="state.restart()">
+          {{ i18n.t('drill.backToModeSelect') }}
+        </button>
+      </div>
+      <p>{{ i18n.t('drill.chooseDate') }}</p>
+      <div class="date-select">
+        @for (s of state.levelUpDates(); track s.id) {
+          <button class="date-card" (click)="state.selectLevelUpDate(s)">
+            <span class="date-card-date">{{ s.date | date: 'yyyy/MM/dd' }}</span>
+            <div class="date-card-meta">
+              @if (state.progressForSession(s); as p) {
+                <span
+                  class="date-card-count"
+                  [class.date-card-done]="p.done === p.total && p.total > 0"
+                >
+                  {{
+                    p.done === p.total && p.total > 0
+                      ? i18n.t('drill.cleared')
+                      : i18n.t('drill.progressCount', { done: p.done, total: p.total })
+                  }}
+                </span>
+              }
+              @if (state.perfectCountForSession(s); as pc) {
+                <span class="date-card-perfect">
+                  {{ i18n.t('drill.perfectCount', { count: pc }) }}
+                </span>
+              }
+            </div>
+          </button>
+        }
+        @if (state.levelUpDates().length === 0) {
+          <p class="empty-note">{{ i18n.t('drill.noLevelUpSessions') }}</p>
+        }
+      </div>
+    </div>
+  } @else if (state.mode() === 'cloze' && !state.clozeDateChosen()) {
+    <!-- ── 穴埋めクイズ: 日付選択画面 ── -->
+    <div class="intro">
+      <div class="date-select-header">
+        <button class="btn-secondary" (click)="state.restart()">
+          {{ i18n.t('drill.backToModeSelect') }}
+        </button>
+      </div>
+      <p>{{ i18n.t('drill.chooseDateCloze') }}</p>
+      <div class="date-select">
+        @for (s of state.clozeDates(); track s.id) {
+          <button class="date-card" (click)="state.selectClozeDate(s)">
+            <span class="date-card-date">{{ s.date | date: 'yyyy/MM/dd' }}</span>
+            <div class="date-card-meta">
+              @if (state.progressForClozeSession(s); as p) {
+                <span
+                  class="date-card-count"
+                  [class.date-card-done]="p.done === p.total && p.total > 0"
+                >
+                  {{
+                    p.done === p.total && p.total > 0
+                      ? i18n.t('drill.cleared')
+                      : i18n.t('drill.progressCountCloze', { done: p.done, total: p.total })
+                  }}
+                </span>
+              }
+              @if (state.perfectCountForClozeSession(s); as pc) {
+                <span class="date-card-perfect">
+                  {{ i18n.t('drill.perfectCount', { count: pc }) }}
+                </span>
+              }
+            </div>
+          </button>
+        }
+        @if (state.clozeDates().length === 0) {
+          <p class="empty-note">{{ i18n.t('drill.noClozeSessions') }}</p>
+        }
+      </div>
+    </div>
+  } @else if (state.mode() === 'levelup' && !state.levelUpSentenceChosen()) {
+    <!-- ── 穴あきタイピング: 文一覧選択画面 ── -->
+    <app-sentence-list
+      [items]="state.levelUpQuiz()"
+      [progressFor]="state.progressForItem.bind(state)"
+      (selectIndex)="state.selectLevelUpSentence($event)"
+      (back)="state.backToDateSelect()"
+    ></app-sentence-list>
+  } @else if (state.finished()) {
+    <!-- ── 結果サマリー ── -->
+    <div class="result-summary">
+      @if (state.sampleMode()) {
+        <p class="empty-note">
+          {{
+            i18n.t(
+              state.mode() === 'levelup' ? 'drill.levelup.sampleNote' : 'drill.cloze.sampleNote'
+            )
+          }}
+        </p>
+      }
+      @if (state.mode() === 'levelup') {
+        <p class="result-score">
+          {{
+            i18n.t('drill.resultLevelUp', { mastered: state.masteredCount(), total: state.total() })
+          }}
+        </p>
+      } @else {
+        <p class="result-score" [class.result-score-perfect]="isPerfectResult()">
+          {{ i18n.t('drill.resultScore', { score: state.score(), total: state.total() }) }}
+        </p>
+        @if (isPerfectResult()) {
+          <!-- お祝いモーダルを閉じた後も結果サマリーに残る、パーフェクトの目印 -->
+          <p class="result-perfect">{{ i18n.t('drill.celebrate.perfectTitle') }}</p>
+        }
+      }
+      <p class="result-message">{{ i18n.t('drill.resultMessage') }}</p>
+      <p class="result-stats">
+        {{
+          i18n.t('drill.stats.bestStreak', {
+            streak: state.gamificationStats().features['cloze'].bestInSessionCorrectStreak,
+          })
+        }}
+      </p>
+      <p class="result-stats">
+        {{
+          i18n.t('drill.stats.dailyStreak', {
+            days: state.gamificationStats().features['cloze'].currentDailyStreak,
+          })
+        }}
+      </p>
+      <button class="btn-primary" (click)="state.backToDateSelect()">
+        {{ i18n.t('drill.backToDateSelect') }}
+      </button>
+    </div>
+  } @else if (state.mode() === 'levelup') {
+    <!-- ── 穴あきタイピング出題中 ── -->
+    <div class="date-select-header">
+      <button class="btn-secondary" (click)="state.backToSentenceList()">
+        {{ i18n.t('drill.backToSentenceList') }}
+      </button>
+      <button class="btn-secondary" (click)="state.backToDateSelect()">
+        {{ i18n.t('drill.backToDateSelect') }}
+      </button>
+    </div>
+    <div class="progress-row">
+      <div class="progress">{{ state.index() + 1 }} / {{ state.total() }}</div>
+      @if (state.correctStreak() >= 2) {
+        <span class="combo" [class]="'combo--' + state.streakTier()" aria-live="polite">
+          {{ i18n.t('drill.streakLive', { count: state.correctStreak() }) }}
+        </span>
+      }
+    </div>
+
+    @if (state.currentLevelUp(); as item) {
+      <app-card class="quiz-card">
+        @if (state.sampleMode()) {
+          <span class="achievement-badge">{{ i18n.t('drill.sampleBadge') }}</span>
+        }
+        <div class="mask-progress">
+          {{ i18n.t('drill.maskProgress', { level: state.maskLevel(), max: item.maxLevel }) }}
+        </div>
+
+        <p class="quiz-prompt">
+          {{
+            state.maskLevel() === 0
+              ? i18n.t('drill.promptSeeAndType')
+              : i18n.t('drill.promptRecallAndType')
+          }}
+        </p>
+        <!-- 日本語訳（ヒント表示時／答え合わせ後）は英文の上に置き、訳→英文の順で読めるようにする -->
+        @if (state.hintShown() || state.revealed()) {
+          <p class="quiz-translation">{{ item.translation }}</p>
+        }
+        <p class="quiz-original typing-line">{{ state.maskedSentence(item) }}</p>
+
+        <!-- お手本と同じ折り返し位置に揃えるため textarea（高さは drill.ts が自動調整） -->
+        <textarea
+          class="answer-input typing-line"
+          #answerInput
+          rows="1"
+          [placeholder]="i18n.t('drill.answerPlaceholder')"
+          [(ngModel)]="state.userAnswer"
+          [disabled]="state.revealed()"
+          (keydown.enter)="$event.preventDefault(); state.checkTyping()"
+        ></textarea>
+
+        @if (!state.revealed()) {
+          <div class="quiz-actions">
+            <button
+              class="btn-primary"
+              (click)="state.checkTyping()"
+              [disabled]="!state.userAnswer().trim()"
+            >
+              {{ i18n.t('drill.check') }}
+            </button>
+            <!-- ヒントは「答え合わせ」の右に並べる（押すとお手本の下に日本語訳が出る） -->
+            @if (!state.hintShown()) {
+              <button class="btn-secondary" (click)="state.toggleHint()">
+                {{ i18n.t('drill.hintTranslation') }}
+              </button>
+            }
+          </div>
+        }
+
+        @if (state.revealed()) {
+          <!-- 正解英文はお手本・入力欄と桁を揃えて表示する。ラベルは置かず緑色と左ラインで示す。
+               入力欄の直下に隣接させたいため、正誤判定（.answer-result）はこの下に置く -->
+          <div class="correct-answer correct-answer--typing">
+            <span class="correct-text">{{ item.leveledUp }}</span>
+          </div>
+          <div
+            class="answer-result"
+            [class.correct]="state.currentCorrect()"
+            [class.wrong]="!state.currentCorrect()"
+          >
+            {{
+              state.currentCorrect()
+                ? state.justMastered()
+                  ? i18n.t('drill.resultCorrectMastered')
+                  : i18n.t('drill.resultCorrect')
+                : state.mistakeKind() === 'gap'
+                  ? i18n.t('drill.resultWrongGap')
+                  : i18n.t('drill.resultWrongTypo')
+            }}
+          </div>
+          <div class="post-actions">
+            @if (state.currentCorrect() && state.justMastered()) {
+              <button class="btn-primary" #nextBtn (click)="state.backToSentenceList()">
+                {{ i18n.t('drill.backToSentenceList') }}
+              </button>
+            } @else {
+              <button class="btn-secondary" (click)="state.backToSentenceList()">
+                {{ i18n.t('drill.suspend') }}
+              </button>
+              <button class="btn-primary" #nextBtn (click)="state.retry()">
+                {{ i18n.t('drill.next') }}
+              </button>
+            }
+          </div>
+        }
+      </app-card>
+    }
+  } @else {
+    <!-- ── 出題中（穴埋めクイズ） ── -->
+    <div class="date-select-header">
+      <button class="btn-secondary" (click)="state.backToDateSelect()">
+        {{ i18n.t('drill.backToDateSelect') }}
+      </button>
+    </div>
+    <div class="progress-row">
+      <div class="progress">{{ state.index() + 1 }} / {{ state.total() }}</div>
+      @if (state.correctStreak() >= 2) {
+        <span class="combo" [class]="'combo--' + state.streakTier()" aria-live="polite">
+          {{ i18n.t('drill.streakLive', { count: state.correctStreak() }) }}
+        </span>
+      }
+    </div>
+
+    @if (state.current(); as q) {
+      <app-card class="quiz-card">
+        <app-badge>{{ q.badge }}</app-badge>
+        @if (state.sampleMode()) {
+          <span class="achievement-badge">{{ i18n.t('drill.sampleBadge') }}</span>
+        }
+        <p class="quiz-prompt">
+          {{ i18n.t('drill.promptCloze') }}
+        </p>
+        <p class="quiz-original">{{ q.prompt }}</p>
+        @if (q.translation) {
+          <p class="quiz-translation">{{ q.translation }}</p>
+        }
+
+        @if (!state.choiceMode()) {
+          <!-- 入力モード -->
+          <input
+            class="answer-input"
+            type="text"
+            [placeholder]="i18n.t('drill.answerInputPlaceholder')"
+            [(ngModel)]="state.userAnswer"
+            [disabled]="state.revealed()"
+            (keyup.enter)="state.check()"
+          />
+
+          @if (!state.revealed()) {
+            <div class="quiz-actions">
+              <button
+                class="btn-primary"
+                (click)="state.check()"
+                [disabled]="!state.userAnswer().trim()"
+              >
+                {{ i18n.t('drill.check') }}
+              </button>
+            </div>
+          }
+        } @else {
+          <!-- 4択モード（クローズのみ）。クリック/タップで即採点する。 -->
+          @if (state.hintShown() || state.revealed()) {
+            <p class="quiz-hint">{{ i18n.t('drill.hintLabel', { hint: q.hint }) }}</p>
+          } @else {
+            <button class="btn-secondary" (click)="state.toggleHint()">
+              {{ i18n.t('drill.showHint') }}
+            </button>
+          }
+          <div class="choice-list">
+            @for (c of q.choices; track c; let i = $index) {
+              @if (state.revealed() && q.choiceExplanations) {
+                <div
+                  class="choice-result"
+                  [class.correct]="c === q.answer"
+                  [class.wrong]="c !== q.answer"
+                >
+                  <span class="choice-mark">
+                    <app-icon [name]="c === q.answer ? 'correct' : 'incorrect'"></app-icon>
+                  </span>
+                  <span class="choice-text">{{ c }}</span>
+                  <span class="choice-explanation">{{ q.choiceExplanations[i] }}</span>
+                </div>
+              } @else {
+                <button class="choice-btn" [disabled]="state.revealed()" (click)="state.choose(c)">
+                  {{ c }}
+                </button>
+              }
+            }
+          </div>
+        }
+
+        @if (state.revealed()) {
+          <div
+            class="answer-result"
+            [class.correct]="state.currentCorrect()"
+            [class.wrong]="!state.currentCorrect()"
+          >
+            {{
+              state.currentCorrect() ? i18n.t('drill.resultCorrect') : i18n.t('drill.resultWrong')
+            }}
+          </div>
+          @if (state.currentAnswerStats(); as stats) {
+            <p class="answer-stats">
+              {{
+                i18n.t('drill.answerStats', { correct: stats.correct, attempts: stats.attempts })
+              }}
+            </p>
+          }
+          @if (!q.choiceExplanations) {
+            <div class="correct-answer">
+              <span class="correct-label">{{ i18n.t('drill.correctAnswer') }}</span>
+              <span class="correct-text">{{ q.answer }}</span>
+            </div>
+          }
+          @if (!state.choiceMode()) {
+            <p class="quiz-hint">{{ i18n.t('drill.hintLabel', { hint: q.hint }) }}</p>
+          }
+          <div class="post-actions">
+            <button class="btn-primary" #nextBtn (click)="state.next()">
+              {{
+                state.index() + 1 >= state.total()
+                  ? i18n.t('drill.seeResult')
+                  : i18n.t('drill.next')
+              }}
+            </button>
+          </div>
+        }
+      </app-card>
+    }
+  }
+</div>
