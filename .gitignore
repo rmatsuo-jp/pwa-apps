@@ -1,8 +1,21 @@
+# ビルド成果物・キャッシュ
 node_modules/
 dist/
-.angular/
-.nx/
+out-tsc/
 coverage/
+.angular/
+.nx/cache/
+.nx/workspace-data/
+__screenshots__/
 *.log
+
+# エディタ・OS
+.vscode/*
+!.vscode/extensions.json
+!.vscode/mcp.json
+.idea/
+.DS_Store
+Thumbs.db
+
 # tools/generate-firestore-rules.mjs の生成物
 apps/*/firestore.rules

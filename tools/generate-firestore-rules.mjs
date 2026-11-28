@@ -23,7 +23,9 @@ export function renderRules(template, rawEmails) {
   // エラーメッセージは CI のログに残るため、値そのものは出力しない。
   const invalid = emails.findIndex((email) => !EMAIL_PATTERN.test(email));
   if (invalid !== -1) {
-    throw new Error(`ALLOWED_SYNC_EMAILS の ${invalid + 1} 件目がメールアドレスの形式ではありません`);
+    throw new Error(
+      `ALLOWED_SYNC_EMAILS の ${invalid + 1} 件目がメールアドレスの形式ではありません`,
+    );
   }
   if (!template.includes(PLACEHOLDER)) {
     throw new Error(`テンプレートに ${PLACEHOLDER} がありません`);
