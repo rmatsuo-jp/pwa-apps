@@ -46,8 +46,8 @@ jobs:
       # nx-set-shas の起点は前回成功した実行なので、失敗した分も次回の対象に含まれる。
       - name: Verify affected apps
         run: |
-          npx nx affected -t lint lint-text build --head=HEAD
-          npx nx affected -t test --head=HEAD
+          npx nx affected -t lint lint-text build --base="$NX_BASE" --head=HEAD
+          npx nx affected -t test --base="$NX_BASE" --head=HEAD
 
       - name: Release (version, changelog, tag, GitHub Release)
         run: |
