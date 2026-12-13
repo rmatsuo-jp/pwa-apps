@@ -19,3 +19,21 @@ Thumbs.db
 
 # tools/generate-firestore-rules.mjs の生成物
 apps/*/firestore.rules
+
+# 秘密情報・ローカル設定（誤コミット防止）
+.env
+.env.*
+!.env.example
+*.local.ts
+*.pem
+*.p12
+*.key
+service-account*.json
+*-firebase-adminsdk-*.json
+
+# Firebase CLI のキャッシュ（ログは *.log で除外済み）
+.firebase/
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,3 +1,5 @@
+# モノレポでは Dependabot はルートの .github/dependabot.yml だけを読む。
+# 依存はルートの package.json / package-lock.json にまとめているため、対象ディレクトリは / のみ。
 version: 2
 updates:
   - package-ecosystem: 'npm'

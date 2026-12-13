@@ -31,7 +31,7 @@ export class Settings {
   private http = inject(HttpClient);
 
   // ── GitHubリポジトリ導線 ───────────────────────────────────────
-  readonly githubUrl = 'https://github.com/rmatsuo-jp/media-log';
+  readonly githubUrl = 'https://github.com/rmatsuo-jp/pwa-apps/tree/main/apps/media-log';
 
   // ── バージョン情報 ────────────────────────────────────────────
   readonly appVersion = APP_VERSION;
