@@ -121,6 +121,7 @@
         "buildTarget": "lunch-roulette:build:development",
         "tsConfig": "apps/lunch-roulette/tsconfig.spec.json",
         "runner": "vitest",
+        "isolate": true,
         "coverageThresholds": {
           "statements": 85,
           "branches": 78,
