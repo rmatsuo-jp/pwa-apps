@@ -1,3 +1,9 @@
+## [1.5.1](https://github.com/rmatsuo-jp/pwa-apps/releases/tag/eibun-lab%401.5.1) (2026-12-13)
+
+### Bug Fixes
+
+* **eibun-lab:** 暗号化済みAPIキーの保存名を encryptedApiKey にする ([385c7aa](https://github.com/rmatsuo-jp/pwa-apps/commit/385c7aa))
+
 ## [1.5.0](https://github.com/rmatsuo-jp/pwa-apps/releases/tag/eibun-lab%401.5.0) (2026-12-13)
 
 ### Features
