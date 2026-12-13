@@ -8,7 +8,7 @@
 ## Reporting a Vulnerability
 
 脆弱性を発見した場合は、公開Issueを立てず、GitHubの
-[Private vulnerability reporting](../../security/advisories/new) から報告してください。
+[Private vulnerability reporting](https://github.com/rmatsuo-jp/pwa-apps/security/advisories/new) から報告してください。
 
 報告時は以下の情報を含めていただけると調査がスムーズです。
 

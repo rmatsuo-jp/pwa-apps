@@ -18,8 +18,8 @@ Node.js のバージョン管理には [nvm](https://github.com/nvm-sh/nvm) や 
 ## 1. リポジトリの clone と依存関係のインストール
 
 ```bash
-git clone https://github.com/rmatsuo-jp/media-log.git
-cd media-log
+git clone https://github.com/rmatsuo-jp/pwa-apps.git
+cd pwa-apps/apps/media-log
 npm install
 ```
 
