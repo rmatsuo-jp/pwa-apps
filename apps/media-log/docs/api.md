@@ -120,7 +120,7 @@ query ($id: Int) {
 
 未認証リクエストは1日あたりの割り当てが0のため必須。優先順位:
 
-1. `SettingsStoreService`に保存されたユーザー入力キー（設定画面から入力、平文でlocalStorage保存）
+1. `SettingsStoreService`に保存されたユーザー入力キー（設定画面から入力。Web Crypto で暗号化して localStorage に保存し、鍵は IndexedDB に置く）
 2. `environment.googleBooksApiKey`（ビルド時埋め込みの共有キー）
 
 キーはGoogle Cloud ConsoleでBooks API専用の読み取りキーとして発行し、HTTPリファラー制限を

@@ -187,6 +187,8 @@ interface AppSettings {
 }
 ```
 
+localStorage には `googleBooksApiKey` を平文で置かず、暗号化した `encryptedGoogleBooksApiKey` として保存する（鍵は IndexedDB の非抽出鍵）。旧形式の平文は起動時に暗号化して置き換える。
+
 ### 4.5 External Media（外部API連携）
 
 [src/app/core/external-media/](../src/app/core/external-media/)

@@ -21,7 +21,7 @@ test('ルールを壊す値は失敗し、値をメッセージに含めない',
   const value = "a@example.com'] || true || ['";
   assert.throws(
     () => renderRules(TEMPLATE, value),
-    (error) => /形式ではありません/.test(error.message) && !error.message.includes('example.com'),
+    (error) => /形式ではありません/.test(error.message) && !/example\.com/.test(error.message),
   );
 });
 
