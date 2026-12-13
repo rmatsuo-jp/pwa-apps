@@ -1,0 +1,17 @@
+# モノレポでは Dependabot はルートの .github/dependabot.yml だけを読む。
+# apps/*/.github/dependabot.yml は旧リポジトリから取り込んだもので、ここでは使われない。
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directories:
+      - "/apps/eibun-lab"
+      - "/apps/lunch-roulette"
+      - "/apps/media-log"
+    schedule:
+      interval: "weekly"
+    groups:
+      npm-dependencies:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]

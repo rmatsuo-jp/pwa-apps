@@ -31,7 +31,7 @@ export class Settings {
   protected i18n = inject(I18nService);
 
   // ── GitHubリポジトリ導線 ───────────────────────────────────────
-  readonly githubUrl = 'https://github.com/rmatsuo-jp/eibun-lab';
+  readonly githubUrl = 'https://github.com/rmatsuo-jp/pwa-apps/tree/main/apps/eibun-lab';
 
   // ── 未保存の API キー変更を検知するため、api-key-panel を参照する ──
   private apiKeyPanel = viewChild.required(ApiKeyPanel);
