@@ -2,7 +2,7 @@
  * @file アプリ設定（テーマ、外部API連携キー）のローカル永続化を担うプラットフォーム共通ストア。
  * 機能固有の設定（作品データ等）は各featureが独自にストアを持つこと。
  * googleBooksApiKeyは localStorage に平文では保存せず、Web Crypto（AES-GCM、非抽出鍵を IndexedDB に保持）で
- * 暗号化した googleBooksApiKeyEnc として保存する（eibun-lab の Gemini APIキーと同じ方式）。
+ * 暗号化した encryptedGoogleBooksApiKey として保存する（eibun-lab の Gemini APIキーと同じ方式）。
  * 復号は非同期のため、アプリ起動時に app.config.ts の APP_INITIALIZER が init() を await し、
  * 起動後は getSettings() が同期でメモリ内の平文を返す。旧形式の平文が残っている場合は init() で暗号化保存に移行する。
  * Web Crypto / IndexedDB 非対応環境ではキーを永続化せず、メモリ内のみで保持する。
@@ -25,9 +25,9 @@ export interface AppSettings {
   googleBooksApiKey: string;
 }
 
-// localStorage 上の保存形式。googleBooksApiKey（平文・旧形式）と googleBooksApiKeyEnc（暗号文）の両方を持ち得る。
+// localStorage 上の保存形式。googleBooksApiKey（平文・旧形式）と encryptedGoogleBooksApiKey（暗号文）の両方を持ち得る。
 interface StoredSettings extends Partial<AppSettings> {
-  googleBooksApiKeyEnc?: string;
+  encryptedGoogleBooksApiKey?: string;
 }
 
 const DEFAULT_SETTINGS: AppSettings = {
@@ -56,14 +56,14 @@ export class SettingsStoreService {
         // 暗号化に失敗した場合は平文を残したまま、今回はメモリ上の値で動かす。
         this.apiKeyCache = stored.googleBooksApiKey;
         const key = await getOrCreateAesKey();
-        const googleBooksApiKeyEnc = await encryptText(key, stored.googleBooksApiKey);
-        const migrated: StoredSettings = { ...stored, googleBooksApiKeyEnc };
+        const encryptedGoogleBooksApiKey = await encryptText(key, stored.googleBooksApiKey);
+        const migrated: StoredSettings = { ...stored, encryptedGoogleBooksApiKey };
         delete migrated.googleBooksApiKey;
         writeJson(SETTINGS_KEY, migrated);
         return;
-      } else if (stored.googleBooksApiKeyEnc) {
+      } else if (stored.encryptedGoogleBooksApiKey) {
         const key = await getOrCreateAesKey();
-        this.apiKeyCache = await decryptText(key, stored.googleBooksApiKeyEnc);
+        this.apiKeyCache = await decryptText(key, stored.encryptedGoogleBooksApiKey);
       }
     } catch (e) {
       console.error('[SettingsStoreService] APIキーの暗号化/復号に失敗しました:', e);
@@ -96,18 +96,18 @@ export class SettingsStoreService {
   private async persist(settings: AppSettings): Promise<void> {
     const { googleBooksApiKey, ...rest } = settings;
     const keyChanged = googleBooksApiKey !== this.apiKeyCache;
-    const previousEnc = readJson<StoredSettings>(SETTINGS_KEY, {}).googleBooksApiKeyEnc;
+    const previousEnc = readJson<StoredSettings>(SETTINGS_KEY, {}).encryptedGoogleBooksApiKey;
     this.apiKeyCache = googleBooksApiKey;
 
     const keepEnc = !keyChanged && previousEnc && isCryptoSupported();
-    writeJson(SETTINGS_KEY, keepEnc ? { ...rest, googleBooksApiKeyEnc: previousEnc } : rest);
+    writeJson(SETTINGS_KEY, keepEnc ? { ...rest, encryptedGoogleBooksApiKey: previousEnc } : rest);
     if (!keyChanged || !googleBooksApiKey || !isCryptoSupported()) return;
 
     const key = await getOrCreateAesKey();
-    const googleBooksApiKeyEnc = await encryptText(key, googleBooksApiKey);
+    const encryptedGoogleBooksApiKey = await encryptText(key, googleBooksApiKey);
     // 暗号化中に別のキーへ変更されていたら、古いキーの暗号文は書かない
     if (this.apiKeyCache !== googleBooksApiKey) return;
     const current = readJson<StoredSettings>(SETTINGS_KEY, {});
-    writeJson(SETTINGS_KEY, { ...current, googleBooksApiKeyEnc });
+    writeJson(SETTINGS_KEY, { ...current, encryptedGoogleBooksApiKey });
   }
 }

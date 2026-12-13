@@ -32,7 +32,7 @@ describe('SettingsStoreService', () => {
     expect(raw).not.toContain('AIzaTest');
     const stored = JSON.parse(raw);
     expect(stored.googleBooksApiKey).toBeUndefined();
-    expect(stored.googleBooksApiKeyEnc).toBeDefined();
+    expect(stored.encryptedGoogleBooksApiKey).toBeDefined();
 
     const reader = new SettingsStoreService();
     await reader.init();
@@ -54,13 +54,13 @@ describe('SettingsStoreService', () => {
     });
     const raw = localStorage.getItem('app_settings')!;
     expect(raw).not.toContain('legacy-plain-key');
-    expect(JSON.parse(raw).googleBooksApiKeyEnc).toBeDefined();
+    expect(JSON.parse(raw).encryptedGoogleBooksApiKey).toBeDefined();
   });
 
   it('暗号文が壊れている（復号失敗）場合はAPIキー未設定として扱う', async () => {
     localStorage.setItem(
       'app_settings',
-      JSON.stringify({ theme: 'dark', googleBooksApiKeyEnc: 'not-a-valid-cipher!!' }),
+      JSON.stringify({ theme: 'dark', encryptedGoogleBooksApiKey: 'not-a-valid-cipher!!' }),
     );
 
     const service = new SettingsStoreService();
@@ -89,6 +89,6 @@ describe('SettingsStoreService', () => {
 
     const stored = JSON.parse(localStorage.getItem('app_settings')!);
     expect(stored.theme).toBe('light');
-    expect(stored.googleBooksApiKeyEnc).toBeDefined();
+    expect(stored.encryptedGoogleBooksApiKey).toBeDefined();
   });
 });
