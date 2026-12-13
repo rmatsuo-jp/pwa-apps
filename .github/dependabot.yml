@@ -6,9 +6,12 @@ updates:
     directory: '/'
     schedule:
       interval: 'weekly'
+    # マイナー・パッチはまとめて 1 本にし（CI が通れば自動マージ）、
+    # メジャー更新は動作確認が必要なのでパッケージごとに別の PR にする。
     groups:
       npm-dependencies:
         patterns: ['*']
+        update-types: ['minor', 'patch']
     ignore:
       - dependency-name: 'typescript'
         update-types: ['version-update:semver-major']
