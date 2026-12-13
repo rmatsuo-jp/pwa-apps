@@ -1,3 +1,10 @@
+## [0.8.1](https://github.com/rmatsuo-jp/pwa-apps/releases/tag/media-log%400.8.1) (2026-12-13)
+
+### Bug Fixes
+
+* **media-log:** 暗号文の保存名を encryptedGoogleBooksApiKey にする ([f4e4c93](https://github.com/rmatsuo-jp/pwa-apps/commit/f4e4c93))
+* **media-log:** Google Books APIキーを暗号化して保存する ([e179249](https://github.com/rmatsuo-jp/pwa-apps/commit/e179249))
+
 ## [0.8.0](https://github.com/rmatsuo-jp/pwa-apps/releases/tag/media-log%400.8.0) (2026-12-13)
 
 ### Features
