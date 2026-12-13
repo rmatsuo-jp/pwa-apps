@@ -29,55 +29,55 @@ Work（作品）
 
 ### Work（作品）
 
-| フィールド              | 型                | 説明                                   |
-| ------------------------ | ----------------- | -------------------------------------- |
-| `id`                      | `string`           | 一意識別子                              |
-| `mediaType`               | `MediaType`        | `'manga' \| 'anime'`                    |
-| `title`                   | `string`           | 作品名                                  |
-| `wantToConsume`           | `boolean`          | 作品単位の「読みたい/観たい」フラグ     |
-| `externalSource?`         | `string`           | 取り込み元API（AniList/Google Books等） |
-| `externalId?`             | `string`           | 外部API側のID                           |
-| `coverImageUrl?`          | `string`           | 表紙/カバー画像URL                      |
-| `coverImageCandidates?`   | `string[]`         | 画像候補（差し替え用）                  |
-| `createdAt` / `updatedAt` | `string`（ISO日時）| 作成・更新日時                          |
-| `deleted?`                | `boolean`          | tombstone論理削除フラグ                 |
+| フィールド                | 型                  | 説明                                    |
+| ------------------------- | ------------------- | --------------------------------------- |
+| `id`                      | `string`            | 一意識別子                              |
+| `mediaType`               | `MediaType`         | `'manga' \| 'anime'`                    |
+| `title`                   | `string`            | 作品名                                  |
+| `wantToConsume`           | `boolean`           | 作品単位の「読みたい/観たい」フラグ     |
+| `externalSource?`         | `string`            | 取り込み元API（AniList/Google Books等） |
+| `externalId?`             | `string`            | 外部API側のID                           |
+| `coverImageUrl?`          | `string`            | 表紙/カバー画像URL                      |
+| `coverImageCandidates?`   | `string[]`          | 画像候補（差し替え用）                  |
+| `createdAt` / `updatedAt` | `string`（ISO日時） | 作成・更新日時                          |
+| `deleted?`                | `boolean`           | tombstone論理削除フラグ                 |
 
 ### Group（グループ：巻セット・シーズン等）
 
-| フィールド              | 型        | 説明                                       |
-| ------------------------ | --------- | ------------------------------------------ |
-| `id`                      | `string`   | 一意識別子                                  |
-| `workId`                  | `string`   | 親Workの参照                                |
-| `order`                   | `number`   | 表示順（巻セット・シーズン順）              |
-| `title`                   | `string`   | グループ名（例:「第1期」「1-10巻」）        |
-| `wantToConsume`           | `boolean`  | グループ単位の「読みたい/観たい」（Workとは独立に持てる） |
-| `coverImageUrl?`          | `string`   | 表紙/カバー画像URL                          |
-| `createdAt` / `updatedAt` | `string`   | 作成・更新日時                              |
-| `deleted?`                | `boolean`  | tombstone論理削除フラグ                     |
+| フィールド                | 型        | 説明                                                      |
+| ------------------------- | --------- | --------------------------------------------------------- |
+| `id`                      | `string`  | 一意識別子                                                |
+| `workId`                  | `string`  | 親Workの参照                                              |
+| `order`                   | `number`  | 表示順（巻セット・シーズン順）                            |
+| `title`                   | `string`  | グループ名（例:「第1期」「1-10巻」）                      |
+| `wantToConsume`           | `boolean` | グループ単位の「読みたい/観たい」（Workとは独立に持てる） |
+| `coverImageUrl?`          | `string`  | 表紙/カバー画像URL                                        |
+| `createdAt` / `updatedAt` | `string`  | 作成・更新日時                                            |
+| `deleted?`                | `boolean` | tombstone論理削除フラグ                                   |
 
 ### Unit（単位：話・巻）
 
-| フィールド              | 型        | 説明                          |
-| ------------------------ | --------- | ----------------------------- |
-| `id`                      | `string`   | 一意識別子                     |
-| `groupId`                 | `string`   | 親Groupの参照                 |
-| `workId`                  | `string`   | 親Workの参照（非正規化・検索用）|
-| `number`                  | `number`   | 話数/巻数                     |
-| `viewed`                  | `boolean`  | 既読/視聴済みフラグ            |
-| `viewCount`                | `number`   | 周回数                        |
-| `lastViewedAt?`            | `string`   | 最終視聴日時                  |
-| `coverImageUrl?`           | `string`   | 表紙/カバー画像URL             |
-| `coverImageCandidates?`    | `string[]` | 画像候補                      |
-| `createdAt` / `updatedAt`  | `string`   | 作成・更新日時                |
-| `deleted?`                 | `boolean`  | tombstone論理削除フラグ        |
+| フィールド                | 型         | 説明                             |
+| ------------------------- | ---------- | -------------------------------- |
+| `id`                      | `string`   | 一意識別子                       |
+| `groupId`                 | `string`   | 親Groupの参照                    |
+| `workId`                  | `string`   | 親Workの参照（非正規化・検索用） |
+| `number`                  | `number`   | 話数/巻数                        |
+| `viewed`                  | `boolean`  | 既読/視聴済みフラグ              |
+| `viewCount`               | `number`   | 周回数                           |
+| `lastViewedAt?`           | `string`   | 最終視聴日時                     |
+| `coverImageUrl?`          | `string`   | 表紙/カバー画像URL               |
+| `coverImageCandidates?`   | `string[]` | 画像候補                         |
+| `createdAt` / `updatedAt` | `string`   | 作成・更新日時                   |
+| `deleted?`                | `boolean`  | tombstone論理削除フラグ          |
 
 ### Achievement（実績）
 
-| フィールド    | 型        | 説明                                   |
-| -------------- | --------- | -------------------------------------- |
-| `id`            | `string`   | 実績定義ID（下記マスタと対応）          |
-| `unlockedAt`    | `string`   | 解除日時                                |
-| `deleted?`      | `boolean`  | tombstone論理削除フラグ                 |
+| フィールド   | 型        | 説明                           |
+| ------------ | --------- | ------------------------------ |
+| `id`         | `string`  | 実績定義ID（下記マスタと対応） |
+| `unlockedAt` | `string`  | 解除日時                       |
+| `deleted?`   | `boolean` | tombstone論理削除フラグ        |
 
 実績のマスタ定義（閾値・アイコン等）は静的データとして
 [achievement-definitions.ts](../src/app/core/achievements/achievement-definitions.ts) に持つ
@@ -128,24 +128,24 @@ media/achievements双方のStore・FirestoreSyncはこの薄いラッパーと�
 
 ### 3.3 localStorageキー一覧
 
-| キー                  | 内容                     | 管理箇所                                                                                     |
-| ---------------------- | ------------------------ | ---------------------------------------------------------------------------------------------- |
-| `media_works`           | Work一覧                 | [media-store.service.ts](../src/app/core/media/media-store.service.ts)                          |
-| `media_groups`          | Group一覧                | 同上                                                                                             |
-| `media_units`           | Unit一覧                 | 同上                                                                                             |
-| `achievements_unlocked` | 解除済みAchievement一覧  | [achievements-store.service.ts](../src/app/core/achievements/achievements-store.service.ts)      |
-| `app_settings`          | アプリ設定               | [settings-store.service.ts](../src/app/core/settings/settings-store.service.ts)                  |
+| キー                    | 内容                    | 管理箇所                                                                                    |
+| ----------------------- | ----------------------- | ------------------------------------------------------------------------------------------- |
+| `media_works`           | Work一覧                | [media-store.service.ts](../src/app/core/media/media-store.service.ts)                      |
+| `media_groups`          | Group一覧               | 同上                                                                                        |
+| `media_units`           | Unit一覧                | 同上                                                                                        |
+| `achievements_unlocked` | 解除済みAchievement一覧 | [achievements-store.service.ts](../src/app/core/achievements/achievements-store.service.ts) |
+| `app_settings`          | アプリ設定              | [settings-store.service.ts](../src/app/core/settings/settings-store.service.ts)             |
 
 ### 3.4 Firestore構造
 
 パス: `apps/media_log/users/{uid}/{collectionName}/{id}`
 
 | コレクション名 | 対応エンティティ |
-| --------------- | ---------------- |
-| `works`          | Work              |
-| `groups`         | Group             |
-| `units`          | Unit              |
-| `achievements`   | Achievement       |
+| -------------- | ---------------- |
+| `works`        | Work             |
+| `groups`       | Group            |
+| `units`        | Unit             |
+| `achievements` | Achievement      |
 
 同期はユーザーログイン時（`AuthService`の状態監視）に自動実行される。ローカル書き込みは
 即座にlocalStorageへ反映され、Firestoreへのpushはfire-and-forgetで行われる

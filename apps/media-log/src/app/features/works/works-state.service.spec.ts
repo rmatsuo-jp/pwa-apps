@@ -124,7 +124,9 @@ describe('WorksStateService', () => {
 
   describe('findPossibleDuplicates()', () => {
     function externalResult(
-      partial: Partial<import('@core/external-media/external-media.model').ExternalWorkSearchResult>,
+      partial: Partial<
+        import('@core/external-media/external-media.model').ExternalWorkSearchResult
+      >,
     ) {
       return {
         mediaType: 'manga' as const,

@@ -1,9 +1,5 @@
 import { MediaType } from './media.model';
-import {
-  MEDIA_TYPE_META,
-  MEDIA_TYPE_OPTIONS,
-  MEDIA_TYPE_FILTER_OPTIONS,
-} from './media-type-meta';
+import { MEDIA_TYPE_META, MEDIA_TYPE_OPTIONS, MEDIA_TYPE_FILTER_OPTIONS } from './media-type-meta';
 
 describe('MEDIA_TYPE_META', () => {
   const allTypes = Object.keys(MEDIA_TYPE_META) as MediaType[];

@@ -16,12 +16,12 @@ Media Logは独自のバックエンドAPIを持たないクライアント完�
 
 ## 1. AniList GraphQL API
 
-| 項目 | 内容 |
-| --- | --- |
-| エンドポイント | `https://graphql.anilist.co` |
-| プロトコル | GraphQL over HTTP POST |
-| 認証 | 不要 |
-| 実装 | [anilist-api.service.ts](../src/app/core/external-media/anilist-api.service.ts) |
+| 項目           | 内容                                                                            |
+| -------------- | ------------------------------------------------------------------------------- |
+| エンドポイント | `https://graphql.anilist.co`                                                    |
+| プロトコル     | GraphQL over HTTP POST                                                          |
+| 認証           | 不要                                                                            |
+| 実装           | [anilist-api.service.ts](../src/app/core/external-media/anilist-api.service.ts) |
 
 マンガ・アニメ横断の作品検索と、アニメの話数サムネイル取得を担う。
 
@@ -37,8 +37,14 @@ query ($search: String, $type: MediaType, $isAdult: Boolean) {
     media(search: $search, type: $type, isAdult: $isAdult) {
       id
       type
-      title { romaji english native }
-      coverImage { large }
+      title {
+        romaji
+        english
+        native
+      }
+      coverImage {
+        large
+      }
       format
       averageScore
       popularity
@@ -60,7 +66,9 @@ query ($search: String, $type: MediaType, $isAdult: Boolean) {
 ```graphql
 query ($id: Int) {
   Media(id: $id) {
-    streamingEpisodes { thumbnail }
+    streamingEpisodes {
+      thumbnail
+    }
   }
 }
 ```
@@ -74,12 +82,12 @@ query ($id: Int) {
 
 ## 2. Google Books API
 
-| 項目 | 内容 |
-| --- | --- |
-| エンドポイント | `https://www.googleapis.com/books/v1/volumes` |
-| プロトコル | REST (GET) |
-| 認証 | APIキー必須（`key`クエリパラメータ） |
-| 実装 | [google-books-api.service.ts](../src/app/core/external-media/google-books-api.service.ts) |
+| 項目           | 内容                                                                                      |
+| -------------- | ----------------------------------------------------------------------------------------- |
+| エンドポイント | `https://www.googleapis.com/books/v1/volumes`                                             |
+| プロトコル     | REST (GET)                                                                                |
+| 認証           | APIキー必須（`key`クエリパラメータ）                                                      |
+| 実装           | [google-books-api.service.ts](../src/app/core/external-media/google-books-api.service.ts) |
 
 マンガの巻単位候補（ISBN・巻数・表紙）の一次情報源。
 
@@ -87,13 +95,13 @@ query ($id: Int) {
 
 リクエストパラメータ:
 
-| パラメータ | 値 |
-| --- | --- |
-| `q` | `intitle:{seriesTitle}` |
-| `country` | `JP` |
+| パラメータ   | 値                        |
+| ------------ | ------------------------- |
+| `q`          | `intitle:{seriesTitle}`   |
+| `country`    | `JP`                      |
 | `maxResults` | `40`（1リクエストの上限） |
-| `startIndex` | ページング用オフセット |
-| `key` | APIキー（後述） |
+| `startIndex` | ページング用オフセット    |
+| `key`        | APIキー（後述）           |
 
 `totalItems`に応じて`startIndex`をずらした追加リクエストを並列発行し、最大400件
 （`MAX_ITEMS`）までページングする。
@@ -120,12 +128,12 @@ query ($id: Int) {
 
 ## 3. openBD API
 
-| 項目 | 内容 |
-| --- | --- |
-| エンドポイント | `https://api.openbd.jp/v1/get` |
-| プロトコル | REST (GET) |
-| 認証 | 不要 |
-| 実装 | [openbd-api.service.ts](../src/app/core/external-media/openbd-api.service.ts) |
+| 項目           | 内容                                                                          |
+| -------------- | ----------------------------------------------------------------------------- |
+| エンドポイント | `https://api.openbd.jp/v1/get`                                                |
+| プロトコル     | REST (GET)                                                                    |
+| 認証           | 不要                                                                          |
+| 実装           | [openbd-api.service.ts](../src/app/core/external-media/openbd-api.service.ts) |
 
 検索機能を持たないISBN一括取得API。Google Books/NDLで得たISBN群を渡し、日本語の正確な
 書誌情報（表紙・発売日）で補完する専用。
@@ -142,12 +150,12 @@ URL長の上限を考慮し、ISBNを30件（`CHUNK_SIZE`）ずつチャンク�
 
 ## 4. NDL Search（国立国会図書館サーチ）SRU API
 
-| 項目 | 内容 |
-| --- | --- |
-| エンドポイント | `https://ndlsearch.ndl.go.jp/api/sru` |
-| プロトコル | SRU (GET, レスポンスはdcndl形式のXML) |
-| 認証 | 不要（CORS許可 `Access-Control-Allow-Origin: *` 確認済み） |
-| 実装 | [ndl-api.service.ts](../src/app/core/external-media/ndl-api.service.ts) |
+| 項目           | 内容                                                                    |
+| -------------- | ----------------------------------------------------------------------- |
+| エンドポイント | `https://ndlsearch.ndl.go.jp/api/sru`                                   |
+| プロトコル     | SRU (GET, レスポンスはdcndl形式のXML)                                   |
+| 認証           | 不要（CORS許可 `Access-Control-Allow-Origin: *` 確認済み）              |
+| 実装           | [ndl-api.service.ts](../src/app/core/external-media/ndl-api.service.ts) |
 
 Google Books+openBDでISBN・表紙が見つからなかった巻を、構造化フィールドから補完する。
 
@@ -155,13 +163,13 @@ Google Books+openBDでISBN・表紙が見つからなかった巻を、構造化
 
 リクエストパラメータ:
 
-| パラメータ | 値 |
-| --- | --- |
-| `operation` | `searchRetrieve` |
-| `version` | `1.2` |
-| `query` | `title="{seriesTitle}"` |
-| `recordSchema` | `dcndl` |
-| `maximumRecords` | `40`（`MAX_RECORDS`） |
+| パラメータ       | 値                      |
+| ---------------- | ----------------------- |
+| `operation`      | `searchRetrieve`        |
+| `version`        | `1.2`                   |
+| `query`          | `title="{seriesTitle}"` |
+| `recordSchema`   | `dcndl`                 |
+| `maximumRecords` | `40`（`MAX_RECORDS`）   |
 
 **シリーズタイトルにつき1リクエスト**で、指定した巻番号（`volumeNumbers`）すべてを
 まとめて処理する。巻ごとに別々のリクエストを投げるとNDL側の同時アクセス数上限に達し
@@ -184,12 +192,12 @@ Google Books+openBDでISBN・表紙が見つからなかった巻を、構造化
 
 ## エラーハンドリング方針
 
-| API | リトライ | 最終失敗時の扱い |
-| --- | --- | --- |
-| AniList | 2回（1秒間隔） | エラーとして呼び出し側（`work-import-search.service.ts`）に伝播 |
+| API          | リトライ       | 最終失敗時の扱い                                                 |
+| ------------ | -------------- | ---------------------------------------------------------------- |
+| AniList      | 2回（1秒間隔） | エラーとして呼び出し側（`work-import-search.service.ts`）に伝播  |
 | Google Books | 2回（1秒間隔） | エラーとして呼び出し側（`manga-volume-lookup.service.ts`）に伝播 |
-| openBD | 2回（1秒間隔） | エラーとして呼び出し側に伝播 |
-| NDL Search | 2回（1秒間隔） | `catchError`で空`Map`に変換し、呼び出し側の処理を継続 |
+| openBD       | 2回（1秒間隔） | エラーとして呼び出し側に伝播                                     |
+| NDL Search   | 2回（1秒間隔） | `catchError`で空`Map`に変換し、呼び出し側の処理を継続            |
 
 いずれも作品取り込みフロー（[work-import.ts](../src/app/features/works/work-import/work-import.ts)）
 の一部候補が欠けるだけで、全体は継続できるよう設計されている（NDLは特にその位置づけが強い＝

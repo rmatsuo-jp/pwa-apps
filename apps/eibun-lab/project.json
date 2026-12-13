@@ -1,0 +1,120 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "eibun-lab",
+  "projectType": "application",
+  "root": "apps/eibun-lab",
+  "sourceRoot": "apps/eibun-lab/src",
+  "prefix": "app",
+  "tags": ["scope:app"],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "targets": {
+    "build": {
+      "executor": "@angular/build:application",
+      "options": {
+        "browser": "apps/eibun-lab/src/main.ts",
+        "tsConfig": "apps/eibun-lab/tsconfig.app.json",
+        "inlineStyleLanguage": "scss",
+        "assets": [
+          {
+            "glob": "**/*",
+            "input": "apps/eibun-lab/public"
+          },
+          {
+            "glob": "*.md",
+            "input": "apps/eibun-lab/docs/legal",
+            "output": "legal"
+          },
+          {
+            "glob": "CHANGELOG.md",
+            "input": "apps/eibun-lab",
+            "output": "/"
+          }
+        ],
+        "styles": ["apps/eibun-lab/src/styles.scss"],
+        "outputPath": "dist/apps/eibun-lab"
+      },
+      "configurations": {
+        "production": {
+          "baseHref": "/eibun-lab/",
+          "fileReplacements": [
+            {
+              "replace": "apps/eibun-lab/src/environments/environment.dev.ts",
+              "with": "apps/eibun-lab/src/environments/environment.prod.ts"
+            }
+          ],
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "500kB",
+              "maximumError": "1.15MB"
+            },
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "7kB",
+              "maximumError": "8kB"
+            }
+          ],
+          "outputHashing": "all",
+          "serviceWorker": "apps/eibun-lab/ngsw-config.json"
+        },
+        "development": {
+          "optimization": false,
+          "extractLicenses": false,
+          "sourceMap": true
+        }
+      },
+      "defaultConfiguration": "production",
+      "outputs": ["{options.outputPath}"]
+    },
+    "serve": {
+      "executor": "@angular/build:dev-server",
+      "options": {
+        "port": 4200
+      },
+      "configurations": {
+        "production": {
+          "buildTarget": "eibun-lab:build:production"
+        },
+        "development": {
+          "buildTarget": "eibun-lab:build:development"
+        }
+      },
+      "defaultConfiguration": "development",
+      "continuous": true
+    },
+    "test": {
+      "executor": "@angular/build:unit-test",
+      "options": {
+        "setupFiles": ["apps/eibun-lab/src/test-setup.ts"],
+        "isolate": true,
+        "coverageThresholds": {
+          "statements": 60,
+          "branches": 55,
+          "functions": 60,
+          "lines": 65
+        },
+        "tsConfig": "apps/eibun-lab/tsconfig.spec.json",
+        "buildTarget": "eibun-lab:build:development"
+      },
+      "outputs": ["{workspaceRoot}/coverage/eibun-lab"]
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "eslint \"src/**/*.{ts,html}\"",
+        "cwd": "apps/eibun-lab"
+      }
+    },
+    "lint-text": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "textlint docs README.md ARCHITECTURE.md src/app/core/gemini/prompt.util.ts",
+        "cwd": "apps/eibun-lab"
+      }
+    }
+  }
+}

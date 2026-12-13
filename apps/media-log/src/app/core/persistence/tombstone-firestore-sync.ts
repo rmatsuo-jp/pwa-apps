@@ -43,7 +43,11 @@ export function createTombstoneFirestoreSync<T extends TombstoneEntity>(config: 
   function push(items: T[]): void {
     const uid = auth.user()?.uid;
     if (!uid || items.length === 0) return;
-    Promise.all(items.map((v) => setDoc(docRef(uid, v.id), stripUndefinedShallow({ ...v } as Record<string, unknown>))))
+    Promise.all(
+      items.map((v) =>
+        setDoc(docRef(uid, v.id), stripUndefinedShallow({ ...v } as Record<string, unknown>)),
+      ),
+    )
       .then(() => {
         for (const v of items) pendingPushIds.delete(v.id);
         _syncError.set(null);
@@ -75,7 +79,9 @@ export function createTombstoneFirestoreSync<T extends TombstoneEntity>(config: 
       return !c || Boolean(c.deleted) !== Boolean(v.deleted);
     });
     await Promise.all(
-      toPush.map((v) => setDoc(docRef(uid, v.id), stripUndefinedShallow({ ...v } as Record<string, unknown>))),
+      toPush.map((v) =>
+        setDoc(docRef(uid, v.id), stripUndefinedShallow({ ...v } as Record<string, unknown>)),
+      ),
     );
   }
 

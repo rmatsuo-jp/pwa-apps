@@ -1,0 +1,141 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "lunch-roulette",
+  "projectType": "application",
+  "root": "apps/lunch-roulette",
+  "sourceRoot": "apps/lunch-roulette/src",
+  "prefix": "app",
+  "tags": ["scope:app"],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss",
+      "skipTests": true
+    },
+    "@schematics/angular:class": {
+      "skipTests": true
+    },
+    "@schematics/angular:directive": {
+      "skipTests": true
+    },
+    "@schematics/angular:guard": {
+      "skipTests": true
+    },
+    "@schematics/angular:interceptor": {
+      "skipTests": true
+    },
+    "@schematics/angular:pipe": {
+      "skipTests": true
+    },
+    "@schematics/angular:resolver": {
+      "skipTests": true
+    },
+    "@schematics/angular:service": {
+      "skipTests": true
+    }
+  },
+  "targets": {
+    "build": {
+      "executor": "@angular/build:application",
+      "options": {
+        "browser": "apps/lunch-roulette/src/main.ts",
+        "tsConfig": "apps/lunch-roulette/tsconfig.app.json",
+        "inlineStyleLanguage": "scss",
+        "allowedCommonJsDependencies": ["papaparse"],
+        "assets": [
+          {
+            "glob": "**/*",
+            "input": "apps/lunch-roulette/public"
+          },
+          {
+            "glob": "CHANGELOG.md",
+            "input": "apps/lunch-roulette",
+            "output": "/"
+          }
+        ],
+        "styles": ["apps/lunch-roulette/src/styles.scss"],
+        "outputPath": "dist/apps/lunch-roulette"
+      },
+      "configurations": {
+        "production": {
+          "fileReplacements": [
+            {
+              "replace": "apps/lunch-roulette/src/environments/environment.ts",
+              "with": "apps/lunch-roulette/src/environments/environment.prod.ts"
+            }
+          ],
+          "sourceMap": {
+            "scripts": true,
+            "styles": false,
+            "hidden": true,
+            "vendor": false
+          },
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "1MB",
+              "maximumError": "1.15MB"
+            },
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "4kB",
+              "maximumError": "8kB"
+            },
+            {
+              "type": "bundle",
+              "name": "main",
+              "maximumWarning": "1MB",
+              "maximumError": "1.15MB"
+            }
+          ],
+          "outputHashing": "all",
+          "serviceWorker": "apps/lunch-roulette/ngsw-config.json"
+        },
+        "development": {
+          "optimization": false,
+          "extractLicenses": false,
+          "sourceMap": true
+        }
+      },
+      "defaultConfiguration": "production",
+      "outputs": ["{options.outputPath}"]
+    },
+    "serve": {
+      "executor": "@angular/build:dev-server",
+      "options": {
+        "port": 4202
+      },
+      "configurations": {
+        "production": {
+          "buildTarget": "lunch-roulette:build:production"
+        },
+        "development": {
+          "buildTarget": "lunch-roulette:build:development"
+        }
+      },
+      "defaultConfiguration": "development",
+      "continuous": true
+    },
+    "test": {
+      "executor": "@angular/build:unit-test",
+      "options": {
+        "buildTarget": "lunch-roulette:build:development",
+        "tsConfig": "apps/lunch-roulette/tsconfig.spec.json",
+        "runner": "vitest",
+        "coverageThresholds": {
+          "statements": 85,
+          "branches": 78,
+          "functions": 82,
+          "lines": 85
+        }
+      },
+      "outputs": ["{workspaceRoot}/coverage/lunch-roulette"]
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "eslint \"src/**/*.{ts,html}\"",
+        "cwd": "apps/lunch-roulette"
+      }
+    }
+  }
+}

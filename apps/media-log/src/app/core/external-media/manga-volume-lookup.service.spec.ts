@@ -81,7 +81,11 @@ describe('MangaVolumeLookupService', () => {
         new Map([
           [
             '9784000000001',
-            { isbn: '9784000000001', title: '鬼滅の刃 1', coverImageUrl: 'https://example.com/ob-1.jpg' },
+            {
+              isbn: '9784000000001',
+              title: '鬼滅の刃 1',
+              coverImageUrl: 'https://example.com/ob-1.jpg',
+            },
           ],
         ]),
       ),
@@ -121,7 +125,11 @@ describe('MangaVolumeLookupService', () => {
         new Map([
           [
             '9784000000001',
-            { isbn: '9784000000001', title: '鬼滅の刃 1', coverImageUrl: 'https://example.com/same.jpg' },
+            {
+              isbn: '9784000000001',
+              title: '鬼滅の刃 1',
+              coverImageUrl: 'https://example.com/same.jpg',
+            },
           ],
         ]),
       ),

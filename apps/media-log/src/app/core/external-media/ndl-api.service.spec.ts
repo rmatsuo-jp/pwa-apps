@@ -91,7 +91,9 @@ describe('NdlApiService', () => {
     service.searchIsbnsForVolumes('ブルーロック', [1]).subscribe((r) => (result = r));
 
     const req = httpMock.expectOne((r) => r.url.startsWith('https://ndlsearch.ndl.go.jp/api/sru'));
-    req.flush(buildSruResponse([{ title: '無関係な作品', volume: '1', isbn: '978-4-00-000000-1' }]));
+    req.flush(
+      buildSruResponse([{ title: '無関係な作品', volume: '1', isbn: '978-4-00-000000-1' }]),
+    );
 
     expect(result).toEqual(new Map());
   });
@@ -101,7 +103,9 @@ describe('NdlApiService', () => {
     service.searchIsbnsForVolumes('ブルーロック', [1, 99]).subscribe((r) => (result = r));
 
     const req = httpMock.expectOne((r) => r.url.startsWith('https://ndlsearch.ndl.go.jp/api/sru'));
-    req.flush(buildSruResponse([{ title: 'ブルーロック', volume: '1', isbn: '978-4-06-500001-4' }]));
+    req.flush(
+      buildSruResponse([{ title: 'ブルーロック', volume: '1', isbn: '978-4-06-500001-4' }]),
+    );
 
     expect(result).toEqual(new Map([[1, '9784065000014']]));
   });
@@ -116,7 +120,9 @@ describe('NdlApiService', () => {
     });
 
     for (let i = 0; i < 3; i++) {
-      const req = httpMock.expectOne((r) => r.url.startsWith('https://ndlsearch.ndl.go.jp/api/sru'));
+      const req = httpMock.expectOne((r) =>
+        r.url.startsWith('https://ndlsearch.ndl.go.jp/api/sru'),
+      );
       req.error(new ProgressEvent('error'));
       vi.advanceTimersByTime(1000);
     }

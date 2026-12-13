@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # affected の判定に履歴が必要
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Prettier check
+        run: npm run format:check
+
+      - name: Tool tests
+        run: npm run test:tools
+
+      # NX_BASE / NX_HEAD を設定し、変更の影響を受けるアプリだけを対象にする
+      - uses: nrwl/nx-set-shas@v5
+
+      - name: Lint and build
+        run: npx nx affected -t lint lint-text build
+
+      - name: Test
+        run: npx nx affected -t test --coverage

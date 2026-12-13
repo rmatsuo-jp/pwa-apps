@@ -1,0 +1,58 @@
+name: Release
+
+# デプロイは未実装（AWS への配信を構築する段階で追加する）
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # push イベント既定のトリガー SHA ではなく main の先端を取得する
+          # （待ち行列で滞留する間に main が進むと、古い SHA ではリリースを push できないため）
+          ref: main
+          # 全コミット履歴とタグから次バージョンを判定する
+          fetch-depth: 0
+          persist-credentials: true
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - uses: nrwl/nx-set-shas@v5
+        with:
+          main-branch-name: main
+
+      # 壊れた状態ではタグやバージョンを確定させない。
+      # nx-set-shas の起点は前回成功した実行なので、失敗した分も次回の対象に含まれる。
+      - name: Verify affected apps
+        run: |
+          npx nx affected -t lint lint-text build --head=HEAD
+          npx nx affected -t test --head=HEAD
+
+      - name: Release (version, changelog, tag, GitHub Release)
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          npm run release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

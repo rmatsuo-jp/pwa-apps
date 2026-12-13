@@ -82,7 +82,9 @@ export class MediaStoreService {
     this.worksStore.softDelete(id);
     const groups = this.allGroups().filter((g) => g.workId === id && !g.deleted);
     const units = this.allUnits().filter((u) => u.workId === id && !u.deleted);
-    this.persistGroups(this.allGroups().map((g) => (g.workId === id ? { ...g, deleted: true } : g)));
+    this.persistGroups(
+      this.allGroups().map((g) => (g.workId === id ? { ...g, deleted: true } : g)),
+    );
     this.persistUnits(this.allUnits().map((u) => (u.workId === id ? { ...u, deleted: true } : u)));
     return { groups, units };
   }
@@ -103,7 +105,9 @@ export class MediaStoreService {
   deleteSeries(id: string): { works: Work[] } {
     this.seriesStore.softDelete(id);
     const works = this.allWorks().filter((w) => w.seriesId === id && !w.deleted);
-    this.persistWorks(this.allWorks().map((w) => (w.seriesId === id ? { ...w, seriesId: undefined } : w)));
+    this.persistWorks(
+      this.allWorks().map((w) => (w.seriesId === id ? { ...w, seriesId: undefined } : w)),
+    );
     return { works };
   }
 }

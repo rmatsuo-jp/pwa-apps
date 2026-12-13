@@ -45,11 +45,9 @@
                 } @else {
                   <span class="work-cover-placeholder">{{ work.title.slice(0, 1) }}</span>
                 }
-                <app-badge
-                  class="work-badge"
-                  [variant]="meta[work.mediaType].badgeVariant"
-                  >{{ meta[work.mediaType].label }}</app-badge
-                >
+                <app-badge class="work-badge" [variant]="meta[work.mediaType].badgeVariant">{{
+                  meta[work.mediaType].label
+                }}</app-badge>
                 @if (work.wantToConsume) {
                   <span class="want-mark">★</span>
                 }

@@ -106,10 +106,7 @@
             (tileClick)="selectWork(result)"
           />
           @if (search.mediaType() === 'both') {
-            <app-badge
-              class="work-import-badge"
-              [variant]="meta[result.mediaType].badgeVariant"
-            >
+            <app-badge class="work-import-badge" [variant]="meta[result.mediaType].badgeVariant">
               {{ meta[result.mediaType].label }}
             </app-badge>
           }
@@ -170,9 +167,7 @@
         が見つかりませんでした。作品情報のみ取り込みます。
       </p>
     } @else {
-      <p class="hint">
-        取り込む{{ meta[work.mediaType].importUnitNoun }}を選択してください。
-      </p>
+      <p class="hint">取り込む{{ meta[work.mediaType].importUnitNoun }}を選択してください。</p>
       <div class="view-toggle">
         <button
           class="theme-btn"
@@ -204,9 +199,7 @@
           <div class="cover-tile-wrap">
             <app-cover-tile
               [imageUrl]="search.coverUrlFor(candidate)"
-              [label]="
-                meta[work.mediaType].formatUnit(candidate.number)
-              "
+              [label]="meta[work.mediaType].formatUnit(candidate.number)"
               [selected]="isSelected(candidate.number)"
               size="sm"
               (tileClick)="toggleCandidate(candidate.number)"
@@ -257,11 +250,7 @@
         {{ meta[selectedWork()!.mediaType].formatUnit(pickCandidate.number) }}
       </h2>
       <div class="cover-picker-grid">
-        @for (
-          url of pickCandidate.variantCoverImageUrls;
-          track url;
-          let i = $index
-        ) {
+        @for (url of pickCandidate.variantCoverImageUrls; track url; let i = $index) {
           <app-cover-tile
             [imageUrl]="url"
             [selected]="url === search.coverUrlFor(pickCandidate)"

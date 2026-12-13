@@ -32,11 +32,9 @@
                 } @else {
                   <span class="work-cover-placeholder">{{ entry.work.title.slice(0, 1) }}</span>
                 }
-                <app-badge
-                  class="work-badge"
-                  [variant]="meta[entry.work.mediaType].badgeVariant"
-                  >{{ meta[entry.work.mediaType].label }}</app-badge
-                >
+                <app-badge class="work-badge" [variant]="meta[entry.work.mediaType].badgeVariant">{{
+                  meta[entry.work.mediaType].label
+                }}</app-badge>
               </span>
               <span class="work-title">{{ entry.work.title }}</span>
               @if (!entry.work.wantToConsume) {
