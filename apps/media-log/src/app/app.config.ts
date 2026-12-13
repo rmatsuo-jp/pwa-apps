@@ -1,5 +1,6 @@
 /**
- * @file Angular グローバル設定。ルーター・HttpClient・Service Worker（本番のみ）を提供する。
+ * @file Angular グローバル設定。ルーター・HttpClient・Service Worker（本番のみ）と、
+ * 暗号化保存した APIキーの起動時復号を提供する。
  */
 import {
   ApplicationConfig,
@@ -13,6 +14,7 @@ import { provideHttpClient } from '@angular/common/http';
 
 import { routes } from './app.routes';
 import { provideServiceWorker, SwUpdate } from '@angular/service-worker';
+import { SettingsStoreService } from '@core/settings/settings-store.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -47,6 +49,16 @@ export const appConfig: ApplicationConfig = {
             }
           });
         };
+      },
+      multi: true,
+    },
+    // ── APIキーの復号初期化: 暗号化保存した Google Books APIキーを起動時に復号してメモリへ載せる ──
+    // getSettings() は同期APIのため、復号（非同期）をアプリ起動前に完了させておく必要がある。
+    {
+      provide: APP_INITIALIZER,
+      useFactory: () => {
+        const settings = inject(SettingsStoreService);
+        return () => settings.init();
       },
       multi: true,
     },
