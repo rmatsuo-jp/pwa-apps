@@ -31,7 +31,8 @@ describe('SettingsStoreService', () => {
     expect(reader.hasApiKey()).toBe(true);
     const stored = JSON.parse(localStorage.getItem('app_settings')!);
     expect(stored.apiKey).toBeUndefined();
-    expect(stored.apiKeyEnc).toBeDefined();
+    expect(stored.encryptedApiKey).toBeDefined();
+    expect(stored.apiKeyEnc).toBeUndefined();
   });
 
   it('旧形式（平文apiKey）が残っている場合、init()で暗号化保存に移行し平文を除去する', async () => {
@@ -46,13 +47,18 @@ describe('SettingsStoreService', () => {
     expect(service.getSettings().apiKey).toBe('legacy-plain-key');
     const stored = JSON.parse(localStorage.getItem('app_settings')!);
     expect(stored.apiKey).toBeUndefined();
-    expect(stored.apiKeyEnc).toBeDefined();
+    expect(stored.encryptedApiKey).toBeDefined();
+    expect(stored.apiKeyEnc).toBeUndefined();
   });
 
   it('暗号文が壊れている（復号失敗）場合はAPIキー未設定として扱う', async () => {
     localStorage.setItem(
       'app_settings',
-      JSON.stringify({ apiKeyEnc: 'not-a-valid-base64-cipher!!', theme: 'dark', language: 'ja' }),
+      JSON.stringify({
+        encryptedApiKey: 'not-a-valid-base64-cipher!!',
+        theme: 'dark',
+        language: 'ja',
+      }),
     );
 
     const service = new SettingsStoreService();
@@ -60,6 +66,28 @@ describe('SettingsStoreService', () => {
 
     expect(service.getSettings().apiKey).toBe('');
     expect(service.hasApiKey()).toBe(false);
+  });
+
+  it('旧名の暗号文(apiKeyEnc)が残っている場合、init()で復号してencryptedApiKeyへ移行する', async () => {
+    // 旧バージョンが書いた形式を再現する: 現行形式で保存してからフィールド名だけ旧名に戻す
+    const writer = new SettingsStoreService();
+    await (writer as unknown as { persist(s: AppSettings): Promise<void> }).persist(
+      baseSettings({ theme: 'light' }),
+    );
+    const current = JSON.parse(localStorage.getItem('app_settings')!);
+    const { encryptedApiKey, ...rest } = current;
+    localStorage.setItem('app_settings', JSON.stringify({ ...rest, apiKeyEnc: encryptedApiKey }));
+
+    const service = new SettingsStoreService();
+    await service.init();
+
+    expect(service.getSettings().apiKey).toBe('my-secret-key');
+    expect(service.getSettings().theme).toBe('light');
+    const stored = JSON.parse(localStorage.getItem('app_settings')!);
+    expect(stored.apiKeyEnc).toBeUndefined();
+    expect(stored.apiKey).toBeUndefined();
+    expect(stored.encryptedApiKey).toBeDefined();
+    expect(stored.encryptedApiKey).not.toBe(encryptedApiKey);
   });
 
   it('旧バージョンの単一モデル文字列(model)からmodelPriorityへ移行する', () => {

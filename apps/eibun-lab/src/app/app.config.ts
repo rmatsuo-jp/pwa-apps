@@ -55,7 +55,7 @@ export const appConfig: ApplicationConfig = {
       },
       multi: true,
     },
-    // ── APIキーの復号初期化: 暗号化保存された apiKeyEnc を起動時に復号してメモリへ載せる ──
+    // ── APIキーの復号初期化: 暗号化保存された APIキー（encryptedApiKey）を起動時に復号してメモリへ載せる ──
     // getSettings() は同期APIのため、復号（非同期）をアプリ起動前に完了させておく必要がある。
     {
       provide: APP_INITIALIZER,

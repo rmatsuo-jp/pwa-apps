@@ -126,8 +126,9 @@
 | consentAcceptedAt | string               | 任意 | 同意日時（ISO 8601）。未同意なら`undefined`                                |
 | consentVersion    | number               | 任意 | 同意した規約のバージョン。未設定は`1`とみなす（現行`CONSENT_VERSION = 2`） |
 
-LocalStorage実際の保存形は `StoredSettings = Partial<AppSettings> & { model?: string; apiKeyEnc?: string }`。
-`apiKey`はキーそのものとしては保存されず、代わりに暗号化済みの`apiKeyEnc`が保存される（§3参照）。
+LocalStorage実際の保存形は `StoredSettings = Partial<AppSettings> & { model?: string; apiKeyEnc?: string; encryptedApiKey?: string }`。
+`apiKey`はキーそのものとしては保存されず、代わりに暗号化済みの`encryptedApiKey`が保存される（§3参照）。
+旧名`apiKeyEnc`（暗号文）が残っている場合は`init()`で復号・再暗号化して`encryptedApiKey`に移行する。
 旧形式（`model`という単一文字列フィールド）は`getSettings()`実行時に`modelPriority`配列へ自動変換される。
 
 ---
@@ -168,7 +169,7 @@ i18n翻訳キーであり、旧データには存在しないため任意。
 | キー                            | 定数名                   | 定義ファイル                                                                                | 保存型                                                                          | 読み書きサービス                                                                       |
 | ------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | `correction_sessions`           | `SESSIONS_KEY`           | [session-store.service.ts](../src/app/core/sessions/session-store.service.ts)               | `CorrectionSession[]`                                                           | `SessionStoreService`（CRUD、`deleted`フラグで論理削除）。`FirestoreSyncService`が同期 |
-| `app_settings`                  | `SETTINGS_KEY`           | [settings-store.service.ts](../src/app/core/settings/settings-store.service.ts)             | `StoredSettings`（`Partial<AppSettings> & { model?, apiKeyEnc? }`）             | `SettingsStoreService`のみ。クラウド同期なし                                           |
+| `app_settings`                  | `SETTINGS_KEY`           | [settings-store.service.ts](../src/app/core/settings/settings-store.service.ts)             | `StoredSettings`（`Partial<AppSettings> & { model?, encryptedApiKey? }`）       | `SettingsStoreService`のみ。クラウド同期なし                                           |
 | `eibun-lab-drill-progress`      | `DRILL_PROGRESS_KEY`     | [drill-progress.service.ts](../src/app/core/drill/drill-progress.service.ts)                | `Record<string, DrillProgress>`（キー=`normalizeDrillKey(...)`）                | `DrillProgressService`。`DrillProgressSyncService`が同期                               |
 | `eibun-lab-levelup-progress`    | `LEVELUP_PROGRESS_KEY`   | 同上                                                                                        | `Record<string, Record<string, LevelUpItemProgress>>`（sessionId→itemKey→進捗） | 同上                                                                                   |
 | `eibun-lab-drill-perfect-count` | `PERFECT_COUNT_KEY`      | 同上                                                                                        | `Record<string, number>`（キー=`` `cloze-${id}` `` / `` `levelup-${id}` ``）    | 同上                                                                                   |
