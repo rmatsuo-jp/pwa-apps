@@ -1,3 +1,13 @@
+## [1.5.0](https://github.com/rmatsuo-jp/pwa-apps/releases/tag/eibun-lab%401.5.0) (2026-12-13)
+
+### Features
+
+* 同期の許可判定を Firestore ルールに一本化する ([d6bd6cd](https://github.com/rmatsuo-jp/pwa-apps/commit/d6bd6cd))
+
+### Bug Fixes
+
+* **eibun-lab:** 依存パッケージを更新して Dependabot アラートを解消する ([71f0489](https://github.com/rmatsuo-jp/pwa-apps/commit/71f0489))
+
 ## [1.4.1](https://github.com/rmatsuo-jp/eibun-lab/compare/v1.4.0...v1.4.1) (2026-08-11)
 
 

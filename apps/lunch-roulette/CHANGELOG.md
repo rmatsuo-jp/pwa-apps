@@ -1,3 +1,13 @@
+## [0.8.0](https://github.com/rmatsuo-jp/pwa-apps/releases/tag/lunch-roulette%400.8.0) (2026-12-13)
+
+### Features
+
+* 同期の許可判定を Firestore ルールに一本化する ([d6bd6cd](https://github.com/rmatsuo-jp/pwa-apps/commit/d6bd6cd))
+
+### Bug Fixes
+
+* **lunch-roulette:** 依存パッケージを更新して Dependabot アラートを解消する ([fea4d76](https://github.com/rmatsuo-jp/pwa-apps/commit/fea4d76))
+
 # [0.7.0](https://github.com/rmatsuo-jp/lunch-roulette/compare/v0.6.1...v0.7.0) (2026-08-11)
 
 

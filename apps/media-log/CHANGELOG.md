@@ -1,3 +1,23 @@
+## [0.8.0](https://github.com/rmatsuo-jp/pwa-apps/releases/tag/media-log%400.8.0) (2026-12-13)
+
+### Features
+
+* 同期の許可判定を Firestore ルールに一本化する ([d6bd6cd](https://github.com/rmatsuo-jp/pwa-apps/commit/d6bd6cd))
+* **media-model:** シリーズ階層をデータモデル・永続化層に追加 ([768d21d](https://github.com/rmatsuo-jp/pwa-apps/commit/768d21d))
+* **work-import:** 巻表紙候補を右クリックで直接選択できるようにする ([574bfe3](https://github.com/rmatsuo-jp/pwa-apps/commit/574bfe3))
+* **external-media:** ISBN活用による巻マージ精度向上と作品重複登録防止 ([2bd1698](https://github.com/rmatsuo-jp/pwa-apps/commit/2bd1698))
+* **external-media:** 巻の表紙候補にopenBD/Google Books両方を集約 ([35ac572](https://github.com/rmatsuo-jp/pwa-apps/commit/35ac572))
+* NDL Searchでの巻ISBN補完とUI表示の巻数統一 ([fbf5cc6](https://github.com/rmatsuo-jp/pwa-apps/commit/fbf5cc6))
+* マンガの巻数取得APIをMangaDexからGoogle Books+openBDに置き換え ([edbc252](https://github.com/rmatsuo-jp/pwa-apps/commit/edbc252))
+
+### Bug Fixes
+
+* **media-log:** 依存パッケージを更新して Dependabot アラートを解消する ([8828cbf](https://github.com/rmatsuo-jp/pwa-apps/commit/8828cbf))
+* **works:** 作品取り込み時に日英タイトル両方を保持し重複検知に使う ([effdaed](https://github.com/rmatsuo-jp/pwa-apps/commit/effdaed))
+* **works:** タイトル表記ゆれによる作品重複を根本解決 ([d5516c8](https://github.com/rmatsuo-jp/pwa-apps/commit/d5516c8))
+* **external-media:** NARUTO等のカナ副題付きタイトルで巻数抽出に失敗する不具合を修正 ([0e828dd](https://github.com/rmatsuo-jp/pwa-apps/commit/0e828dd))
+* **external-media:** 巻表紙の優先順位をGoogle Books優先に変更しopenBD障害時の候補消失を修正 ([20476e2](https://github.com/rmatsuo-jp/pwa-apps/commit/20476e2))
+
 ## [0.7.5](https://github.com/rmatsuo-jp/media-log/compare/v0.7.4...v0.7.5) (2026-07-20)
 
 
